@@ -1000,6 +1000,10 @@ public class DatabaseUtil {
 		}
 
 		int colCount = rsmd.getColumnCount();
+		// edited by bd, 2026.11.30, yj使用时，CREATE OR REPLACE PROCEDURE ETL_PROC_LOG的存储过程，居然出现了colCount<=0的情况。
+		if (colCount < 1) {
+			return null;
+		}
 
 		if (needTranContent && (toCharset == null || toCharset.trim().length() == 0)) {
 			MessageManager mm = DataSetMessage.get();
@@ -4786,7 +4790,7 @@ public class DatabaseUtil {
 				}
 				keysize = keyCols.size();
 			}
-			boolean insertOnly = opt != null && opt.indexOf('i') > -1;
+			boolean insertOnly = opt.indexOf('i') > -1;
 			if (keysize < 1) {
 				//throw new RQException("update function can't find Key Columns.");
 				//MessageManager mm = DataSetMessage.get();
