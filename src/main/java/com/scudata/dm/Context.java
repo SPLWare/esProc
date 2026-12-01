@@ -268,6 +268,14 @@ public class Context {
 		return getDBSession(defDsName);
 	}
 
+	private Map<String, DBSession> getDbSessions() {
+		if (dbSessions.size() == 0 && parent != null) {
+			return parent.getDbSessions();
+		} else {
+			return dbSessions;
+		}
+	}
+
 	// 返回一个已连接的数据库
 	public DBSession getDBSession() {
 		if (dbSessions.size() != 0) {
@@ -384,7 +392,7 @@ public class Context {
 	 */
 	public void setEnv(Context ctx) {
 		js = ctx.js;
-		dbSessions = ctx.dbSessions;
+		dbSessions = ctx.getDbSessions();
 		dbsfs = ctx.dbsfs;
 		defDsName = ctx.defDsName;
 	}
