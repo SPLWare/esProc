@@ -769,16 +769,23 @@ public class DatabaseUtil {
 					} else {
 						boolean success = false;
 						if (isSolid) {
-							success = st.execute(sql);
+							// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+							// success = st.execute(sql);
+							st.execute(sql);
 						} else {
-							success = pst.execute();
+							// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+							//success = pst.execute();
+							pst.execute();
 						}
-						result = Boolean.valueOf(success);
+						// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+						result = Boolean.TRUE;
 					}
 				}
 			} catch (SQLException e) {
 				if (dbs.getErrorMode()) {
 					dbs.setError(e);
+					// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+					result = Boolean.FALSE;
 				} else {
 					String name = "";
 					DBInfo info = dbs.getInfo();
@@ -868,11 +875,15 @@ public class DatabaseUtil {
 					}
 				}
 			}
-			Boolean result = Boolean.FALSE;
+			// Boolean result = Boolean.FALSE;
+			// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+			boolean success = false;
 
 			try {
-				boolean success = pst.execute();
-				result = Boolean.valueOf(success);
+				// boolean result = pst.execute();
+				pst.execute();
+				//boolean result = Boolean.valueOf(success);
+				success = true;
 			} catch (SQLException e) {
 				if (dbs.getErrorMode()) {
 					dbs.setError(e);
@@ -881,7 +892,8 @@ public class DatabaseUtil {
 					throw new RQException(mm.getMessage("error.sqlException", dsName, "") + " : " + e.getMessage(), e);
 				}
 			}
-			return result;
+			// return result;
+			return Boolean.valueOf(success);
 		} catch (RQException re) {
 			throw re;
 		} catch (Exception e) {
@@ -3399,8 +3411,9 @@ public class DatabaseUtil {
 	 * @param outVariables	String[] 输出值时，被赋值的参数名
 	 * @param dbs	DBSession
 	 * @param ctx	Context 上下文环境
+	 * @return	有结果集返回结果集，无结果集但执行成功返回True，失败时返回null或抛异常
 	 */
-	public static Sequence proc(String sql, Object[] params, byte[] modes, byte[] types, String[] outVariables,
+	public static Object proc(String sql, Object[] params, byte[] modes, byte[] types, String[] outVariables,
 			DBSession dbs, Context ctx) {
 		PreparedStatement pst = null;
 		ResultSet rs = null;
@@ -3628,6 +3641,8 @@ public class DatabaseUtil {
 					throw new RQException(mm.getMessage("error.outParam"));
 				}
 			}
+			// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+			boolean success = false;
 			try {
 				if (dbType == DBTypes.ORACLE && dsPos > 0) {
 					rs = (ResultSet) ((CallableStatement) pst).getObject(dsPos);
@@ -3641,6 +3656,7 @@ public class DatabaseUtil {
 				else {
 					rs = pst.executeQuery();
 				}
+				success = true;
 			} catch (SQLException e) {
 				if (dbs.getErrorMode()) {
 					dbs.setError(e);
@@ -3652,7 +3668,12 @@ public class DatabaseUtil {
 			if (dsInfo == null) {
 				tranContent = false;
 			}
-			Sequence se = populate(rs, dbCharset, tranContent, toCharset, dbType, false, null, false, -1, null);
+			Object se = populate(rs, dbCharset, tranContent, toCharset, dbType, false, null, false, -1, null);
+			// edited by bd, 2026.12.1, 执行时，返回值单纯按是否成功处理，而不是JDBC的execute结果（有结果集true/无结果集false)
+			if (se == null && success) {
+				// 说明没有取到结果集，此时如果执行成功，返回True
+				se = Boolean.TRUE;
+			}
 			if (outCursor > 0) {
 				String outName = outTables[0];
 				if (outName != null && outName.trim().length() > 0) {
