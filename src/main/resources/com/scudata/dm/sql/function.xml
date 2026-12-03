@@ -2372,7 +2372,7 @@ END"/>
 		<INFO dbtype="ARGODB" value="CAST(?1 AS STRING)"/>
 		</FUNCTION>
 	  <FUNCTION name="STRING" paramcount="2" value="">
-        <INFO dbtype="ORACLE" value="TO_CHAR(?1,?2)"/>
+ 
 		<INFO dbtype="HSQL" value="TO_CHAR(?1,?2)"/>
 		<INFO dbtype="ESPROC" value="string(?1,?2)"/>
 		<INFO dbtype="DUCKDB" value="N/A"/>
@@ -2725,6 +2725,53 @@ END "/>
 		<INFO dbtype="MYSQL" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
 		<INFO dbtype="POLARDB_MYSQL" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
 		<INFO dbtype="ARGODB" script='"DECODE(" + ?.concat@c() + ")"'/>
+	</FUNCTION>
+	<FUNCTION name="string">
+<INFO dbtype="ORACLE"
+      script='
+      if(
+          ?(2).regex@w(
+              "^&apos;(0+|0[.][0#]+|#,##0([.][0#]+)?)&apos;$"
+          ) != null,
+
+          "RTRIM(TO_CHAR("
+          + [
+              ?(1),
+              replace@1(
+                  replace(
+                      replace(
+                          ?(2),
+                          [
+                              "&apos;0.",
+                              "&apos;0&apos;",
+                              "&apos;#,##0"
+                          ],
+                          [
+                              "&apos;999999999999990.",
+                              "&apos;999999999999990&apos;",
+                              "&apos;999,999,999,999,990"
+                          ]
+                      ),
+                      "#",
+                      "9"
+                  ),
+                  "&apos;",
+                  "&apos;FM"
+              )
+          ].concat@c()
+          + "), &apos;.&apos;)",
+
+          "TO_CHAR("
+          + [
+              ?(1),
+              replace(
+                  ?(2),
+                  ["yyyy","yy","MM","dd","HH","hh","mm","ss","SSS","a"],
+                  ["YYYY","YY","MM","DD","HH24","HH12","MI","SS","FF3","AM"]
+              )
+          ].concat@c()
+          + ")"
+      )'/>
 	</FUNCTION>
   </FUNCTIONS>
 </STANDARD>
