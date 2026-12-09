@@ -57,6 +57,7 @@ public class Env {
 	// 系统选项，改变null行为，为true时null四则等运算跟数据库相同
 	private static boolean NULL_PROPAGATE = false;
 	private static boolean NULL_FIRST = false;
+	private static boolean null_0string = false; // 空串是否作为null
 
 	private static Comparator<String> unicodeCollator = new Comparator<String>() {
 		public int compare(String o1, String o2) {
@@ -639,5 +640,21 @@ public class Env {
 
 	public static void setNullFirst(boolean first) {
 		NULL_FIRST = first;
+	}
+
+	/**
+	 * 取空串是否作为null，true：是，false：否
+	 * @return
+	 */
+	public static boolean isNull0String() {
+		return null_0string;
+	}
+
+	/**
+	 * 设置空串是否作为null，true：是，false：否
+	 * @param b
+	 */
+	public static void setNull0String(boolean b) {
+		null_0string = b;
 	}
 }
