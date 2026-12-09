@@ -897,9 +897,25 @@ public class Variant {
 	 * @return int 1：左对象大，0：同样大，-1：右对象大
 	 */
 	public static int compare(Object o1, Object o2, boolean throwExcept) {
-		if (o1 == o2)return 0;
-		if (o1 == null)return -1;
-		if (o2 == null)return 1;
+		if (Env.isNull0String()) {
+			if (o1 == null || (o1 instanceof String && ((String)o1).length() == 0)) {
+				if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+					return 0;
+				} else {
+					return -1;
+				}
+			} else if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+				return 1;
+			}
+		}
+		
+		if (o1 == o2) {
+			return 0;
+		} else if (o1 == null) {
+			return -1;
+		} else if (o2 == null) {
+			return 1;
+		}
 
 		if (o1 instanceof Number && o2 instanceof Number) {
 			int type = getMaxNumberType(o1, o2);
@@ -1021,9 +1037,25 @@ public class Variant {
 	 * @return 1：左对象大，0：同样大，-1：右对象大
 	 */
 	public static int compare_0(Object o1, Object o2) {
-		if (o1 == o2) return 0;
-		if (o1 == null)return 1;
-		if (o2 == null)return -1;
+		if (Env.isNull0String()) {
+			if (o1 == null || (o1 instanceof String && ((String)o1).length() == 0)) {
+				if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+					return 0;
+				} else {
+					return 1;
+				}
+			} else if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+				return -1;
+			}
+		}
+		
+		if (o1 == o2) {
+			return 0;
+		} else if (o1 == null) {
+			return 1;
+		} else if (o2 == null) {
+			return -1;
+		}
 
 		if (o1 instanceof Number && o2 instanceof Number) {
 			int type = getMaxNumberType(o1, o2);
@@ -1118,9 +1150,25 @@ public class Variant {
 	 * @return int 1：左对象大，0：同样大，-1：右对象大
 	 */
 	public static int compare(Object o1, Object o2, Comparator<Object> locCmp, boolean throwExcept) {
-		if (o1 == o2)return 0;
-		if (o1 == null)return -1;
-		if (o2 == null)return 1;
+		if (Env.isNull0String()) {
+			if (o1 == null || (o1 instanceof String && ((String)o1).length() == 0)) {
+				if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+					return 0;
+				} else {
+					return -1;
+				}
+			} else if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+				return 1;
+			}
+		}
+		
+		if (o1 == o2) {
+			return 0;
+		} else if (o1 == null) {
+			return -1;
+		} else if (o2 == null) {
+			return 1;
+		}
 
 		if (o1 instanceof String && o2 instanceof String) {
 			return locCmp.compare(o1, o2);
@@ -1193,9 +1241,25 @@ public class Variant {
 	 * @return int 1：左对象大，0：同样大，-1：右对象大
 	 */
 	public static int compare_0(Object o1, Object o2, Comparator<Object> locCmp) {
-		if (o1 == o2) return 0;
-		if (o1 == null)return 1;
-		if (o2 == null)return -1;
+		if (Env.isNull0String()) {
+			if (o1 == null || (o1 instanceof String && ((String)o1).length() == 0)) {
+				if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+					return 0;
+				} else {
+					return 1;
+				}
+			} else if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+				return -1;
+			}
+		}
+		
+		if (o1 == o2) {
+			return 0;
+		} else if (o1 == null) {
+			return 1;
+		} else if (o2 == null) {
+			return -1;
+		}
 
 		if (o1 instanceof String && o2 instanceof String) {
 			return locCmp.compare(o1, o2);
@@ -1271,9 +1335,17 @@ public class Variant {
 	 * @return boolean
 	 */
 	public static boolean isEquals(Object o1, Object o2) {
-		if (o1 == o2) return true;
-
-		if (o1 instanceof Number && o2 instanceof Number) {
+		if (Env.isNull0String()) {
+			if (o1 == null || (o1 instanceof String && ((String)o1).length() == 0)) {
+				return o2 == null || (o2 instanceof String && ((String)o2).length() == 0);
+			} else if (o2 == null || (o2 instanceof String && ((String)o2).length() == 0)) {
+				return false;
+			}
+		}
+		
+		if (o1 == o2) {
+			return true;
+		} else if (o1 instanceof Number && o2 instanceof Number) {
 			int type = getMaxNumberType(o1, o2);
 			switch (type) {
 			case DT_INT:
@@ -1289,22 +1361,21 @@ public class Variant {
 			default:
 				throw new RQException();
 			}
-		}
-
-		if (o1 instanceof String && o2 instanceof String) {
+		} else if (o1 instanceof String && o2 instanceof String) {
 			return ((String)o1).equals(o2);
-		}
-
-		if (o1 instanceof Date && o2 instanceof Date) {
+		} else if (o1 instanceof Date && o2 instanceof Date) {
 			return ((Date)o1).getTime() == ((Date)o2).getTime();
-		}
-
-		if (o1 instanceof Boolean && o2 instanceof Boolean) {
+		} else if (o1 instanceof Boolean && o2 instanceof Boolean) {
 			return ((Boolean)o1).booleanValue() == ((Boolean)o2).booleanValue();
-		}
-
-		if (o1 instanceof Sequence && o2 instanceof Sequence) {
+		} else if (o1 instanceof Sequence && o2 instanceof Sequence) {
 			return ((Sequence)o1).isEquals((Sequence)o2);
+		} else if (o1 instanceof byte[] && o2 instanceof byte[]) {
+			return isEquals((byte[])o1, (byte[])o2);
+		} else if (o1 instanceof SerialBytes && o2 instanceof SerialBytes) {
+			return ((SerialBytes)o1).equals((SerialBytes)o2);
+		} else if (o1 instanceof TimeInterval) {
+			// 增加了itx(s,d,m)类型
+			return ((TimeInterval)o1).equals(o2);
 		}
 
 		// 序列和数的比较在cmp函数里支持，序列化时[0,0]和0不能认为相等
@@ -1320,19 +1391,6 @@ public class Variant {
 				return ((Sequence)o2).cmp0() == 0;
 			}
 		}*/
-		
-		if (o1 instanceof byte[] && o2 instanceof byte[]) {
-			return isEquals((byte[])o1, (byte[])o2);
-		}
-		
-		if (o1 instanceof SerialBytes && o2 instanceof SerialBytes) {
-			return ((SerialBytes)o1).equals((SerialBytes)o2);
-		}
-		
-		// 增加了itx(s,d,m)类型
-		if (o1 instanceof TimeInterval) {
-			return ((TimeInterval)o1).equals(o2);
-		}
 		
 		return false;
 	}

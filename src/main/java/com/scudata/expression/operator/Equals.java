@@ -42,6 +42,16 @@ public class Equals extends Relation {
 		Object o2 = right.calculate(ctx);
 		
 		if (Env.getNullPropagate()) {
+			if (Env.isNull0String()) {
+				if (o1 instanceof String && ((String)o1).length() == 0) {
+					o1 = null;
+				}
+				
+				if (o2 instanceof String && ((String)o2).length() == 0) {
+					o2 = null;
+				}
+			}
+			
 			if (o2 == null) {
 				if (right instanceof Constant) {
 					// 用于支持f==null判断

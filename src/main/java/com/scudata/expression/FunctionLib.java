@@ -289,6 +289,7 @@ public final class FunctionLib {
 		addFunction("ranki", "com.scudata.expression.fn.Ranki");
 		addFunction("cum", "com.scudata.expression.fn.Cum");
 		addFunction("get", "com.scudata.expression.fn.Get");
+		addFunction("nullif", "com.scudata.expression.fn.NullIf");
 
 		addFunction("k", "com.scudata.expression.fn.CreateSerialBytes");
 		addFunction("range", "com.scudata.expression.fn.Range");

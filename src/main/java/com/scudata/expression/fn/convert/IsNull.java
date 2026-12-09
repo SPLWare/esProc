@@ -3,6 +3,7 @@ package com.scudata.expression.fn.convert;
 import com.scudata.common.MessageManager;
 import com.scudata.common.RQException;
 import com.scudata.dm.Context;
+import com.scudata.dm.Env;
 import com.scudata.expression.Function;
 import com.scudata.resources.EngineMessage;
 
@@ -29,6 +30,8 @@ public class IsNull extends Function {
 		Object val = param.getLeafExpression().calculate(ctx);
 		if (val == null) {
 			return Boolean.TRUE;
+		} else if (val instanceof String && ((String)val).length() == 0) {
+			return Env.isNull0String();
 		} else {
 			return Boolean.FALSE;
 		}
