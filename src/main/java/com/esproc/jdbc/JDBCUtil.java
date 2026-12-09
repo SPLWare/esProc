@@ -157,6 +157,7 @@ public class JDBCUtil {
 
 				Command command = Command.parse(sql);
 				if (command.getType() == Command.SQL) {
+					sql = AppUtil.compileSqlCmd(sql, ctx);
 					Sequence arg = prepareArg((ArrayList<Object>) parameters);
 					sql = AppUtil.prepareSql(sql, arg);
 					return AppUtil.execute(sql, arg, ctx);

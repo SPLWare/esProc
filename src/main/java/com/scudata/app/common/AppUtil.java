@@ -35,6 +35,10 @@ import com.scudata.app.config.RaqsoftConfig;
 import com.scudata.cellset.datamodel.Command;
 import com.scudata.cellset.datamodel.PgmCellSet;
 import com.scudata.cellset.datamodel.PgmNormalCell;
+import com.scudata.cellset.datamodel.SqlCommand;
+import com.scudata.common.DBInfo;
+import com.scudata.common.DBSession;
+import com.scudata.common.DBTypes;
 import com.scudata.common.Escape;
 import com.scudata.common.Logger;
 import com.scudata.common.MessageManager;
@@ -46,6 +50,7 @@ import com.scudata.common.UUID;
 import com.scudata.dm.ComputeStack;
 import com.scudata.dm.Context;
 import com.scudata.dm.DataStruct;
+import com.scudata.dm.DBObject;
 import com.scudata.dm.Env;
 import com.scudata.dm.FileObject;
 import com.scudata.dm.JobSpace;
@@ -57,10 +62,12 @@ import com.scudata.dm.Sequence;
 import com.scudata.dm.Table;
 import com.scudata.dm.cursor.ICursor;
 import com.scudata.dm.query.SimpleSQL;
+import com.scudata.expression.Expression;
 import com.scudata.expression.fn.Eval;
 import com.scudata.resources.EngineMessage;
 import com.scudata.util.CellSetUtil;
 import com.scudata.util.DatabaseUtil;
+import com.scudata.util.EnvUtil;
 import com.scudata.util.Variant;
 
 /**
@@ -154,6 +161,7 @@ public class AppUtil {
 						cmd = s.substring(1).trim();
 						return executeSql(cmd, sequence2List(args), ctx);
 					}
+					cmd = compileSqlCmd(cmd, ctx);
 					cmd = prepareSql(cmd, args);
 					return AppUtil.execute(cmd, args, ctx);
 				} else if (isSQL(cmd)) {
@@ -250,6 +258,7 @@ public class AppUtil {
 	 * @return The result
 	 */
 	public static Object executeSql(String sql, List<Object> args, Context ctx) {
+		sql = compileNsql(sql, ctx);
 		ComputeStack stack = ctx.getComputeStack();
 		try {
 			Sequence argSeq = new Sequence();
@@ -274,6 +283,115 @@ public class AppUtil {
 	}
 
 	/**
+	 * 调用 nlc 编译器把 nsql 片段转换为可执行的 SQL；普通 SQL 原样返回。
+	 */
+	private static String compileNsql(String sql, Context ctx) {
+		return compileNsql(sql, ctx, null);
+	}
+
+	private static String compileNsql(String sql, Context ctx, SqlCommand sqlCmd) {
+		if (!StringUtils.isValidString(sql) || ctx == null) {
+			return sql;
+		}
+		// 没有 nsql 标记时无需编译
+		if (sql.indexOf('\\') < 0) {
+			return sql;
+		}
+		// 没有 __NDB__ 变量时无法编译 nsql
+		Param ndbParam = EnvUtil.getParam("__NDB__", ctx);
+		if (ndbParam == null || !(ndbParam.getValue() instanceof String)
+				|| !StringUtils.isValidString((String) ndbParam.getValue())) {
+			return sql;
+		}
+		String text = sql.trim();
+		if (text.startsWith("$")) {
+			text = text.substring(1).trim();
+		}
+		try {
+			Class<?> compilerClass = Class.forName("com.scudata.nlc.parser.Compiler");
+			Context calcCtx = ctx.newComputeContext();
+			PgmCellSet cellset = new PgmCellSet();
+			cellset.setContext(calcCtx);
+
+			// 优先使用 $(db) 指定的数据库方言
+			DBObject db = null;
+			if (sqlCmd != null) {
+				Expression dbExp = sqlCmd.getDbExpression(cellset, calcCtx);
+				if (dbExp != null) {
+					Object dbObj = dbExp.calculate(calcCtx);
+					if (dbObj instanceof DBObject) {
+						db = (DBObject) dbObj;
+					}
+				}
+			}
+			if (db == null) {
+				DBSession dbSession = ctx.getDBSession();
+				if (dbSession == null) {
+					// 没有可用数据库连接时，按 esProc SQL 方言编译 nsql
+					dbSession = new DBSession(null, new DBInfo(DBTypes.ESPROC_SQL));
+				}
+				db = new DBObject(dbSession);
+			}
+
+			Method method = compilerClass.getMethod("compileSQL", PgmCellSet.class,
+					DBObject.class, String.class);
+			Object newsql = method.invoke(null, cellset, db, text);
+			if (newsql instanceof String && StringUtils.isValidString((String) newsql)) {
+				return (String) newsql;
+			}
+			return sql;
+		} catch (ClassNotFoundException e) {
+			// 未引入 nlc 编译模块时保持原语句
+			return sql;
+		} catch (Exception e) {
+			throw new RQException(e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * 编译 SQL 命令中的 nsql 片段（支持 $sql 与 $(db)sql）。 必须在命令文本交给 PgmCellSet
+	 * 解析之前调用，避免反斜杠被文本解析转义。
+	 */
+	public static String compileSqlCmd(String cmd, Context ctx) {
+		if (!StringUtils.isValidString(cmd) || ctx == null || cmd.indexOf('\\') < 0) {
+			return cmd;
+		}
+		String text = cmd.trim();
+		if (text.startsWith("(")) {
+			text = "$" + text;
+		}
+		if (!text.startsWith("$")) {
+			return cmd;
+		}
+		Command command = Command.parse(text);
+		if (command.getType() != Command.SQL) {
+			return cmd;
+		}
+		SqlCommand sqlCmd = (SqlCommand) command;
+		String sql = sqlCmd.getSql();
+		if (sql == null || sql.indexOf('\\') < 0) {
+			return cmd;
+		}
+		String newsql = compileNsql(sql, ctx, sqlCmd);
+		if (newsql == null || newsql.equals(sql)) {
+			return cmd;
+		}
+		StringBuilder sb = new StringBuilder("$");
+		if (sqlCmd.getOption() != null) {
+			sb.append('@').append(sqlCmd.getOption());
+		}
+		if (sqlCmd.getDb() != null) {
+			sb.append('(').append(sqlCmd.getDb()).append(')');
+		}
+		sb.append(newsql.replace('\r', ' ').replace('\n', ' ').replace('\t', ' '));
+		String param = sqlCmd.getExpression();
+		if (StringUtils.isValidString(param)) {
+			sb.append(';').append(param);
+		}
+		return sb.toString();
+	}
+
+	/**
 	 * Determine whether the statement is a SQL statement
 	 * 
 	 * @param sql
@@ -288,6 +406,10 @@ public class AppUtil {
 		while (sql.startsWith("(") || sql.startsWith(")")) {
 			sql = sql.substring(1);
 			sql = sql.trim();
+		}
+		if (sql.startsWith("\\") && sql.endsWith("\\\\")) {
+			// nsql 片段：$\...\\，按 SQL 处理
+			return true;
 		}
 		if (sql.toLowerCase().startsWith(JDBCConsts.KEY_SELECT)) {
 			sql = sql.substring(JDBCConsts.KEY_SELECT.length());
