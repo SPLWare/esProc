@@ -343,7 +343,7 @@ END"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="(?1+ ?2 *INTERVAL '1 day')"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="?1+INTERVAL ?2 DAY"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="?1+NUMTODSINTERVAL(?2,'DAY')"/>
-	  <INFO dbtype="ARGODB" value="(?1+NUMTODSINTERVAL(?2,'DAY'))"/>
+	  <INFO dbtype="ARGODB" value="CAST((?1+NUMTODSINTERVAL(?2,'DAY')) AS DATE)"/>
     </FUNCTION>
     <FUNCTION name="ADDHOURS" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="?1+NUMTODSINTERVAL(?2,'HOUR')"/>
@@ -483,7 +483,7 @@ END"/>
 	  <INFO dbtype="BIGQUERY" value="UNICODE(?1)"/>
 	  <INFO dbtype="DORIS" value="ascii(?1)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="ascii(?1)"/>
-	  <INFO dbtype="ARGODB" value="ASCII(?1)"/>
+	  <INFO dbtype="ARGODB" value="CAST(CONV(HEX(ENCODE(SUBSTR(?1,1,1),'UTF-16BE')),16,10) AS INT)"/>
     </FUNCTION>
 	<FUNCTION name="ASIN" paramcount="1" value="asin(?1)">
       <INFO dbtype="ESPROC" value="asin(?1)"/>
@@ -538,7 +538,6 @@ END"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="CAST(?1 AS ?2)"/>
 	  <INFO dbtype="POLARDB_MYSQL" value=""/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value=""/>
-	  <INFO dbtype="ARGODB" value="CAST(?1 AS ?2)"/>
     </FUNCTION>
     <FUNCTION name="CEIL" paramcount="1" value="">
       <INFO dbtype="SQLSVR" value="CEILING(?)"/>
@@ -584,7 +583,7 @@ END"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="CHAR(?)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="CHAR(?)"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="CHR(?1)"/>
-	  <INFO dbtype="ARGODB" value="CHR(?1)"/>
+	  <INFO dbtype="ARGODB" value="DECODE_CHAR(UNHEX(LPAD(HEX(CAST(?1 AS BIGINT)),4,'0')),'UTF-16BE')"/>
     </FUNCTION>
     <FUNCTION name="CONCAT" paramcount="2" value="COALESCE(NULLIF(?1,''),'') || COALESCE(NULLIF(?2,''),'')">
       <INFO dbtype="SQLSVR" value="CONCAT(NULLIF(CAST(?1 AS NVARCHAR(MAX)),''),NULLIF(CAST(?2 AS NVARCHAR(MAX)),''))"/>
@@ -607,7 +606,7 @@ END"/>
 	  <INFO dbtype="OPENGAUSS" value="NVL(?1,'')|| NVL(?2,'')"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="NVL(?1,'')|| NVL(?2,'')"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="CONCAT(IFNULL(NULLIF(?1,''),''),IFNULL(NULLIF(?2,''),''))"/>
-	  <INFO dbtype="ARGODB" value="CONCAT_WS('',?1,?2)"/>
+	  <INFO dbtype="ARGODB" value="NVL(?1,'')|| NVL(?2,'')"/>
     </FUNCTION>
 	<FUNCTION name="COS" paramcount="1" value="">
       <INFO dbtype="ESPROC" value="cos(?1)"/>
@@ -863,7 +862,7 @@ END"/>
 	  <INFO dbtype="CLICKHOUSE" value="toFloat64(?1)"/>
 	  <INFO dbtype="KINGBASE" value="TO_NUMBER(?1)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="(?1::numeric)"/>
-	  <INFO dbtype="ARGODB" value="CAST(?1 AS DECIMAL(38,2))"/>
+	  <INFO dbtype="ARGODB" value="CAST(?1 AS DOUBLE)"/>
     </FUNCTION>
 	<FUNCTION name="EXP" paramcount="1" value="">
       <INFO dbtype="ESPROC" value="exp(?1)"/>
@@ -950,7 +949,7 @@ END"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="(CASE  WHEN strpos(substring(?1 FROM ?3), ?2) > 0  THEN strpos(substring(?1 FROM ?3), ?2) + ?3 - 1  ELSE 0 END)"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="LOCATE(?2,?1,?3)"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="INSTR(?2,?1,?3)"/>
-	  <INFO dbtype="ARGODB" value="LOCATE(?1,?2,?3)"/>
+	  <INFO dbtype="ARGODB" value="LOCATE(?2,?1,?3)"/>
     </FUNCTION>
     <FUNCTION name="INDEXOF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="INSTR(?2,?1)"/>
@@ -975,7 +974,7 @@ END"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="strpos(?1,?2)"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="LOCATE(?2,?1)"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="INSTR(?2,?1)"/>
-	  <INFO dbtype="ARGODB" value="LOCATE(?1,?2)"/>
+	  <INFO dbtype="ARGODB" value="LOCATE(?2,?1)"/>
     </FUNCTION>
     <FUNCTION name="INT" paramcount="1" value="">
       <INFO dbtype="ORACLE" value="CAST(? AS INT)"/>
@@ -1452,7 +1451,7 @@ END"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="TIME(?)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="to_timestamp(?1, 'HH24:MI:SS')::time"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="TO_CHAR(TO_DATE(?1,'HH24:MI:SS'),'HH24:MI:SS')"/>
-	  <INFO dbtype="ARGODB" value="CAST(?1 AS TIME)"/>
+	 <INFO dbtype="ARGODB" value="CAST(LPAD(CAST(?1 AS STRING),8,'0') AS TIME)"/>
 	</FUNCTION>	
 	<FUNCTION name="DATETIME" paramcount="2" value="">
       <INFO dbtype="ESPROC" value="datetime(?1,?2)"/>
@@ -1474,7 +1473,7 @@ END"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="STR_TO_DATE(CONCAT(?1,' ',?2), '%Y-%m-%d %H:%i:%s')"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="(?1+?2)"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="TO_DATE(TO_CHAR(?1,'YYYY-MM-DD') || ' ' || ?2,'YYYY-MM-DD HH24:MI:SS')"/>
-	  <INFO dbtype="ARGODB" value="CAST(CONCAT(DATE_FORMAT(?1,'yyyy-MM-dd'),' ',CAST(?2 AS STRING)) AS TIMESTAMP)"/>
+	  <INFO dbtype="ARGODB" value="CAST(CONCAT(CAST(?1 AS STRING),' ',CAST(?2 AS STRING)) AS TIMESTAMP)"/>
 	</FUNCTION>
 	<FUNCTION name="TIMESTAMP" paramcount="2" value="">
       <INFO dbtype="ESPROC" value="datetime(?1,?2)"/>
@@ -1531,7 +1530,7 @@ END"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="current_date"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="CURDATE()"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="TO_CHAR(CURRENT_DATE,'YYYY-MM-DD')"/>
-	  <INFO dbtype="ARGODB" value="CURRENT_DATE"/>
+	  <INFO dbtype="ARGODB" value="CURRENT_DATE()"/>
     </FUNCTION>
     <FUNCTION name="TRIM" paramcount="1" value="">
       <INFO dbtype="SQLSVR" value="LTRIM(RTRIM(?))"/>
@@ -2372,8 +2371,7 @@ END"/>
 		<INFO dbtype="ARGODB" value="CAST(?1 AS STRING)"/>
 		</FUNCTION>
 	  <FUNCTION name="STRING" paramcount="2" value="">
- 
-		<INFO dbtype="HSQL" value="TO_CHAR(?1,?2)"/>
+ 		<INFO dbtype="HSQL" value="TO_CHAR(?1,?2)"/>
 		<INFO dbtype="ESPROC" value="string(?1,?2)"/>
 		<INFO dbtype="DUCKDB" value="N/A"/>
 		<INFO dbtype="MYSQL" value=" CASE
@@ -2639,7 +2637,7 @@ END "/>
 		<INFO dbtype="OPENGAUSS" script=' ?.(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;) '/>
 		<INFO dbtype="OCEANBASE_ORACLE" script=' ?.(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;) '/>
 		<INFO dbtype="POLARDB_MYSQL" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
-		<INFO dbtype="ARGODB" script=" &quot;concat_ws('',&quot;+ ?.concat@c()+&quot;)&quot;"/>
+		<INFO dbtype="ARGODB" script=' ?.(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;) '/>
 	</FUNCTION>
 	<FUNCTION  name="concat_ws">
     	<INFO dbtype="ESPROC" script=' mid(?.concat(?(1)),len(?(1))+2 ) '/>
@@ -2658,7 +2656,7 @@ END "/>
 		<INFO dbtype="OPENGAUSS" script=' "concat_ws("+?.concat@c() +")"'/>
 		<INFO dbtype="OCEANBASE_ORACLE" script=' ?(to(2,?.len())).(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;+?(1)+&quot;||&quot;)'/>
 		<INFO dbtype="POLARDB_MYSQL" script=' "concat_ws("+?.concat@c() +")"'/>
-		<INFO dbtype="ARGODB" script=' "concat_ws("+?.concat@c() +")"'/>
+		<INFO dbtype="ARGODB" script='"concat_ws(CAST("+?(1)+" AS STRING),"+?.m(2:).("NULLIF(CAST("+~+" AS STRING),"+char(39)+char(39)+")").concat@c()+")"'/>
 	</FUNCTION>
 	 <FUNCTION name="itx">
     	<INFO dbtype="ESPROC" script='"itx(" + ?.concat@c() +")"'/>
@@ -2710,7 +2708,7 @@ END "/>
 		<INFO dbtype="POLARDB_POSTGRESQL" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="POLARDB_MYSQL" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="OCEANBASE_ORACLE" script='"COALESCE(" + ?.concat@c() +")"'/>
-		<INFO dbtype="ARGODB" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
+		<INFO dbtype="ARGODB" script='"COALESCE(" + ?.concat@c() +")"'/>
     </FUNCTION>
 	<FUNCTION name="decode">
 		<INFO dbtype="ESPROC" script='"case("+?(1)+","+if(?.len()%2==0,?.m(2:-2).group@o(int((#-1)/2)).(~(1)+":"+~(2)).concat@c()+";"+?.m(-1),?.m(2:).group@o(int((#-1)/2)).(~(1)+":"+~(2)).concat@c())+")"'/>
@@ -2772,6 +2770,9 @@ END "/>
           ].concat@c()
           + ")"
       )'/>
+	</FUNCTION>
+    <FUNCTION name="CAST">
+    <INFO dbtype="ARGODB" script='if(?(2)=="DOUBLE PRECISION","CAST("+?(1)+" AS DOUBLE)","CAST("+?(1)+" AS "+?(2)+")")'/>
 	</FUNCTION>
   </FUNCTIONS>
 </STANDARD>
