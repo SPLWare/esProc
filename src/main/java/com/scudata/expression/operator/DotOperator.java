@@ -10,6 +10,8 @@ import com.scudata.expression.Function;
 import com.scudata.expression.Move;
 import com.scudata.expression.Node;
 import com.scudata.expression.Operator;
+import com.scudata.expression.mfn.sequence.New;
+import com.scudata.expression.mfn.sequence.News;
 import com.scudata.resources.EngineMessage;
 import com.scudata.util.Variant;
 
@@ -76,6 +78,18 @@ public class DotOperator extends Operator {
 	public Object calculate(Context ctx) {
 		Object leftValue = getLeftObject(ctx);
 		if (leftValue == null) {
+			// new、news增加t选项，当左侧对象为null时返回带结构的的空序表
+			if (right instanceof Function) {
+				String opt = ((Function)this.right).getOption();
+				if (opt != null && opt.indexOf('t') != -1) {
+					if (right instanceof New || right instanceof News) {
+						leftValue = new Sequence();
+						right.setDotLeftObject(leftValue);
+						return right.calculate(ctx);
+					}
+				}
+			}
+			
 			return null;
 		}
 
