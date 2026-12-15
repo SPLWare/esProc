@@ -330,6 +330,10 @@ public class AppUtil {
 					DBObject.class, String.class);
 			Object newsql = method.invoke(null, cellset, db, text);
 			if (newsql instanceof String && StringUtils.isValidString((String) newsql)) {
+				if (!newsql.equals(sql)) {
+					Logger.debug("nsql: " + sql);
+					Logger.debug("compiled sql: " + newsql);
+				}
 				return (String) newsql;
 			}
 			return sql;
