@@ -67,7 +67,6 @@ import com.scudata.expression.fn.Eval;
 import com.scudata.resources.EngineMessage;
 import com.scudata.util.CellSetUtil;
 import com.scudata.util.DatabaseUtil;
-import com.scudata.util.EnvUtil;
 import com.scudata.util.Variant;
 
 /**
@@ -295,12 +294,6 @@ public class AppUtil {
 		}
 		// 没有 nsql 标记时无需编译
 		if (sql.indexOf('\\') < 0) {
-			return sql;
-		}
-		// 没有 __NDB__ 变量时无法编译 nsql
-		Param ndbParam = EnvUtil.getParam("__NDB__", ctx);
-		if (ndbParam == null || !(ndbParam.getValue() instanceof String)
-				|| !StringUtils.isValidString((String) ndbParam.getValue())) {
 			return sql;
 		}
 		String text = sql.trim();
