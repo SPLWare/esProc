@@ -1007,6 +1007,94 @@ public class StringUtils {
 		return any || pos1 == len1;
 	}
 	
+	private static boolean likeIgnoreCase(String src, int pos1, String fmt, int pos2) {
+		int len1 = src.length();
+		int len2 = fmt.length();
+		boolean any = false; // 是否有星号
+		
+		while (pos2 < len2) {
+			char ch = fmt.charAt(pos2);
+			if (ch == '%') {
+				pos2++;
+				any = true;
+			} else if (ch == '_') {
+				// 源串需要有任意一个字符与?匹配
+				if (++pos1 > len1) {
+					return false;
+				}
+
+				pos2++;
+			} else if (any) {
+				// \% 表示此位置需要字符'%'，而不是通配符%
+				if (ch == '\\' && pos2 + 1 < len2) {
+					char c = fmt.charAt(pos2 + 1);
+					if (c == '%' || c == '_') {
+						ch = c;
+						pos2++;
+					}
+				}
+
+				while (pos1 < len1) {
+					// 找到首个匹配的字符
+					if (Character.toUpperCase(src.charAt(pos1++)) == Character.toUpperCase(ch)) {
+						// 判断剩下的串是否匹配，如果不匹配跳过源串一个字符与格式串重新匹配
+						if (likeIgnoreCase(src, pos1, fmt, pos2 + 1)) {
+							return true;
+						}
+					}
+				}
+
+				return false;
+			} else {
+				// \% 表示此位置需要字符'%'，而不是通配符%
+				if (ch == '\\' && pos2 + 1 < len2) {
+					char c = fmt.charAt(pos2 + 1);
+					if (c == '%' || c == '_') {
+						ch = c;
+						pos2++;
+					}
+				}
+
+				// 源串当前字符需要与格式串当前字符匹配
+				if (pos1 == len1 || Character.toUpperCase(src.charAt(pos1++)) != Character.toUpperCase(ch)) {
+					return false;
+				}
+
+				for (++pos2; pos2 < len2;) {
+					ch = fmt.charAt(pos2);
+					if (ch == '%') {
+						any = true;
+						pos2++;
+						break;
+					} else if (ch == '_') {
+						if (++pos1 > len1) {
+							return false;
+						}
+
+						pos2++;
+					} else {
+						// \% 表示此位置需要字符'%'，而不是通配符%
+						if (ch == '\\' && pos2 + 1 < len2) {
+							char c = fmt.charAt(pos2 + 1);
+							if (c == '%' || c == '_') {
+								ch = c;
+								pos2++;
+							}
+						}
+
+						if (pos1 == len1 || Character.toUpperCase(src.charAt(pos1++)) != Character.toUpperCase(ch)) {
+							return false;
+						}
+
+						pos2++;
+					}
+				}
+			}
+		}
+
+		return any || pos1 == len1;
+	}
+	
 	/**
 	 * 采用SQL通配符做相似匹配
 	 * @param src 要匹配的串
@@ -1018,6 +1106,20 @@ public class StringUtils {
 			return false;
 		} else {
 			return like(src, 0, fmt, 0);
+		}
+	}
+	
+	/**
+	 * 采用SQL通配符做相似匹配，忽略大小写
+	 * @param src 要匹配的串
+	 * @param fmt 通配符，SQL标准。%:替代0个或多个字符，_：仅替代一个字符
+	 * @return true：匹配，false：不匹配
+	 */
+	public static boolean likeIgnoreCase(String src, String fmt) {
+		if (src == null ) {
+			return false;
+		} else {
+			return likeIgnoreCase(src, 0, fmt, 0);
 		}
 	}
 	

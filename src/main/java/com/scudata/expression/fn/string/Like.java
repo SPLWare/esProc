@@ -67,12 +67,16 @@ public class Like extends Function {
 
 		boolean ignoreCase = false;
 		if (option != null) {
-			if (option.indexOf('s') != -1) {
-				return Boolean.valueOf(StringUtils.like((String)o1, (String)o2));
-			}
-			
 			if (option.indexOf('c') != -1) {
 				ignoreCase = true;
+			}
+			
+			if (option.indexOf('s') != -1) {
+				if (ignoreCase) {
+					return Boolean.valueOf(StringUtils.likeIgnoreCase((String)o1, (String)o2));
+				} else {
+					return Boolean.valueOf(StringUtils.like((String)o1, (String)o2));
+				}
 			}
 		}
 
