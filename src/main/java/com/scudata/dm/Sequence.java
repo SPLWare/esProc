@@ -915,7 +915,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 	/**
 	 * 按照多表达式和多顺序排序, 返回n置换
 	 * @param exps Expression[] 表达式数组
-	 * @param orders int[] 顺序数组, 1升序, -1降序, 0原序
+	 * @param orders int[] 顺序数组, 1升序, -1降序, 0原序，-2和2时，改变该列的null处理方式
 	 * @param opt String
 	 * @param ctx Context
 	 * @return Sequence
@@ -958,7 +958,11 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 		boolean isNullLast = opt != null && opt.indexOf('0') != -1;
 		CommonComparator []cmps = new CommonComparator[fcount];
 		for (int i = 0; i < fcount; ++i) {
-			cmps[i] = new CommonComparator(null, orders[i] >= 0, isNullLast);
+			if (isNullLast || orders[i] == 2 || orders[i] == -2) {
+				cmps[i] = new CommonComparator(null, orders[i] >= 0, true);
+			} else {
+				cmps[i] = new CommonComparator(null, orders[i] >= 0, false);
+			}
 		}
 		
 		Comparator<Object> comparator = new ArrayComparator2(cmps, fcount);
@@ -7252,7 +7256,11 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 		
 		CommonComparator []cmps = new CommonComparator[fcount];
 		for (int i = 0; i < fcount; ++i) {
-			cmps[i] = new CommonComparator(collator, orders[i] >= 0, isNullLast);
+			if (isNullLast || orders[i] == 2 || orders[i] == -2) {
+				cmps[i] = new CommonComparator(collator, orders[i] >= 0, true);
+			} else {
+				cmps[i] = new CommonComparator(collator, orders[i] >= 0, false);
+			}
 		}
 		
 		Comparator<Object> comparator = new ArrayComparator2(cmps, fcount);
