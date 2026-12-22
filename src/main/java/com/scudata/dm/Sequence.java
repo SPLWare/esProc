@@ -803,10 +803,10 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			return new Sequence(0);
 		}
 		
-		boolean isDesc = false, isNullLast = false;
+		boolean isDesc = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('z') != -1) isDesc = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 		}
 
 		int len = size + 1;
@@ -816,8 +816,8 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 		}
 
 		Comparator<Object> comparator;
-		if (isNullLast || isDesc) {
-			comparator = new CommonComparator(null, !isDesc, isNullLast);
+		if (isNullMax || isDesc) {
+			comparator = new CommonComparator(null, !isDesc, isNullMax);
 		} else {
 			comparator = new BaseComparator();
 		}
@@ -859,10 +859,10 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			return new Sequence(0);
 		}
 		
-		boolean isDesc = false, isNullLast = false;
+		boolean isDesc = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('z') != -1) isDesc = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 		}
 
 		Object [][]values = new Object[len + 1][];
@@ -889,8 +889,8 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 		}
 		
 		Comparator<Object> comparator;
-		if (isDesc || isNullLast) {
-			CommonComparator cmp = new CommonComparator(null, !isDesc, isNullLast);
+		if (isDesc || isNullMax) {
+			CommonComparator cmp = new CommonComparator(null, !isDesc, isNullMax);
 			CommonComparator []cmps = new CommonComparator[fcount];
 			for (int i = 0; i < fcount; ++i) {
 				cmps[i] = cmp;
@@ -955,10 +955,10 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			stack.pop();
 		}
 
-		boolean isNullLast = opt != null && opt.indexOf('0') != -1;
+		boolean isNullMax = opt != null && opt.indexOf('0') != -1;
 		CommonComparator []cmps = new CommonComparator[fcount];
 		for (int i = 0; i < fcount; ++i) {
-			if (isNullLast || orders[i] == 2 || orders[i] == -2) {
+			if (isNullMax || orders[i] == 2 || orders[i] == -2) {
 				cmps[i] = new CommonComparator(null, orders[i] >= 0, true);
 			} else {
 				cmps[i] = new CommonComparator(null, orders[i] >= 0, false);
@@ -991,7 +991,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			}
 		}
 		
-		boolean isDesc = false, isOrg = false, isNullLast = false;
+		boolean isDesc = false, isOrg = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('u') != -1) {
 				return sort_u();
@@ -999,7 +999,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			
 			if (opt.indexOf('z') != -1) isDesc = true;
 			if (opt.indexOf('o') != -1) isOrg = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 			
 			if (opt.indexOf('n') != -1) {
 				Sequence seq = group_n("s");
@@ -1013,8 +1013,8 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 		}
 
 		Comparator<Object> comparator;
-		if (isDesc || isNullLast) {
-			comparator = new CommonComparator(null, !isDesc, isNullLast);
+		if (isDesc || isNullMax) {
+			comparator = new CommonComparator(null, !isDesc, isNullMax);
 		} else {
 			comparator = new BaseComparator();
 		}
@@ -1061,7 +1061,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			}
 		}
 		
-		boolean isDesc = false, isOrg = false, isNullLast = false;
+		boolean isDesc = false, isOrg = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('u') != -1) {
 				return sort_u();
@@ -1069,7 +1069,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 
 			if (opt.indexOf('z') != -1) isDesc = true;
 			if (opt.indexOf('o') != -1) isOrg = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 			
 			if (opt.indexOf('n') != -1) {
 				Sequence seq = group_n("s");
@@ -1089,8 +1089,8 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			collator = Collator.getInstance(locale);
 		}
 		
-		if (collator != null || isDesc || isNullLast) {
-			comparator = new CommonComparator(collator, !isDesc, isNullLast);
+		if (collator != null || isDesc || isNullMax) {
+			comparator = new CommonComparator(collator, !isDesc, isNullMax);
 		} else {
 			comparator = new BaseComparator();
 		}
@@ -6989,7 +6989,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			}
 		}
 		
-		boolean isDesc = false, isOrg = false, isNullLast = false;
+		boolean isDesc = false, isOrg = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('u') != -1) {
 				return sort_u(exp, ctx);
@@ -6997,7 +6997,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 
 			if (opt.indexOf('z') != -1) isDesc = true;
 			if (opt.indexOf('o') != -1) isOrg = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 			
 			if (opt.indexOf('n') != -1) {
 				Sequence seq = group_n(exp, "s", ctx);
@@ -7028,8 +7028,8 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			collator = Collator.getInstance(locale);
 		}
 		
-		if (isDesc || isNullLast) {
-			comparator = new CommonComparator(collator, !isDesc, isNullLast);
+		if (isDesc || isNullMax) {
+			comparator = new CommonComparator(collator, !isDesc, isNullMax);
 		} else if (collator != null) {
 			comparator = new LocaleComparator(collator, true);
 		} else {
@@ -7070,7 +7070,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			}
 		}
 		
-		boolean isDesc = false, isOrg = false, isNullLast = false;
+		boolean isDesc = false, isOrg = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('u') != -1) {
 				return sort_u(exps, ctx);
@@ -7078,7 +7078,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 
 			if (opt.indexOf('z') != -1) isDesc = true;
 			if (opt.indexOf('o') != -1) isOrg = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 		}
 
 		IArray mems = getMems();
@@ -7113,8 +7113,8 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			collator = Collator.getInstance(locale);
 		}
 		
-		if (collator != null || isDesc || isNullLast) {
-			CommonComparator cmp = new CommonComparator(collator, !isDesc, isNullLast);
+		if (collator != null || isDesc || isNullMax) {
+			CommonComparator cmp = new CommonComparator(collator, !isDesc, isNullMax);
 			CommonComparator []cmps = new CommonComparator[fcount];
 			for (int i = 0; i < fcount; ++i) {
 				cmps[i] = cmp;
@@ -7162,7 +7162,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			}
 		}
 		
-		boolean isDesc = false, isOrg = false, isNullLast = false;
+		boolean isDesc = false, isOrg = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('u') != -1) {
 				return sort_u(exps, ctx);
@@ -7170,7 +7170,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 
 			if (opt.indexOf('z') != -1) isDesc = true;
 			if (opt.indexOf('o') != -1) isOrg = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 		}
 		if (!isOrg) {
 			return sort(exps, loc, opt, ctx);
@@ -7183,7 +7183,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			collator = Collator.getInstance(locale);
 		}
 		
-		if (collator != null || isDesc || isNullLast) {
+		if (collator != null || isDesc || isNullMax) {
 			return sort(exps, loc, opt, ctx);
 		} else {
 			comparator = new RecordFieldComparator(findex);
@@ -7213,14 +7213,14 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 			}
 		}
 
-		boolean isOrg = false, isNullLast = false;
+		boolean isOrg = false, isNullMax = false;
 		if (opt != null) {
 			if (opt.indexOf('u') != -1) {
 				return sort_u(exps, ctx);
 			}
 			
 			if (opt.indexOf('o') != -1) isOrg = true;
-			if (opt.indexOf('0') != -1) isNullLast = true;
+			if (opt.indexOf('0') != -1) isNullMax = true;
 		}
 		
 		IArray mems = getMems();
@@ -7256,7 +7256,7 @@ public class Sequence implements Externalizable, IRecord, Comparable<Sequence> {
 		
 		CommonComparator []cmps = new CommonComparator[fcount];
 		for (int i = 0; i < fcount; ++i) {
-			if (isNullLast || orders[i] == 2 || orders[i] == -2) {
+			if (isNullMax || orders[i] == 2 || orders[i] == -2) {
 				cmps[i] = new CommonComparator(collator, orders[i] >= 0, true);
 			} else {
 				cmps[i] = new CommonComparator(collator, orders[i] >= 0, false);

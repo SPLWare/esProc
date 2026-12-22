@@ -23,21 +23,21 @@ import com.scudata.util.Variant;
 public class CommonComparator implements Comparator<Object>, ICloneable {
 	private final Collator collator; // 语言比较器，用于字符串比较
 	private final boolean isAsc; // 是否升序排序
-	private final boolean isNullLast; // null放最后
+	private final boolean isNullMax; // null当最大处理
 	
-	public CommonComparator(Collator collator, boolean isAsc, boolean isNullLast) {
+	public CommonComparator(Collator collator, boolean isAsc, boolean isNullMax) {
 		this.collator = collator;
 		this.isAsc = isAsc;
-		this.isNullLast = isNullLast;
+		this.isNullMax = isNullMax;
 	}
 	
 	public Object deepClone() {
 		if (collator == null) {
-			return new CommonComparator(null, isAsc, isNullLast);
+			return new CommonComparator(null, isAsc, isNullMax);
 		}
 		
 		try {
-			return new CommonComparator((Collator)collator.clone(), isAsc, isNullLast);
+			return new CommonComparator((Collator)collator.clone(), isAsc, isNullMax);
 		} catch (CloneNotSupportedException e) {
 			throw new RQException(e);
 		}
@@ -47,9 +47,9 @@ public class CommonComparator implements Comparator<Object>, ICloneable {
 		if (o1 == o2) {
 			return 0;
 		} else if (o1 == null) {
-			return isNullLast ? 1 : (isAsc ? -1 : 1);
+			return isNullMax ? (isAsc ? 1 : -1) : (isAsc ? -1 : 1);
 		} else if (o2 == null) {
-			return isNullLast ? -1 : (isAsc ? 1 : -1);
+			return isNullMax ? (isAsc ? -1 : 1) : (isAsc ? 1 : -1);
 		} else if (o1 instanceof String && o2 instanceof String) {
 			if (collator == null) {
 				if (isAsc) {
