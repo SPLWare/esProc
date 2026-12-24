@@ -18,10 +18,12 @@
 	  <INFO dbtype="HSQL" value="N/A"/>
       <INFO dbtype="ORACLE" value="LOWER(RAWTOHEX(STANDARD_HASH(?1,'MD5')))"/>
       <INFO dbtype="POSTGRESQL" value="MD5(?1)"/>
+      <INFO dbtype="GAUSS" value="MD5(?1)"/>
       <INFO dbtype="POLARDB_POSTGRESQL" value="MD5(?1)"/>
       <INFO dbtype="KINGBASE" value="MD5(?1)"/>
       <INFO dbtype="OPENGAUSS" value="MD5(?1)"/>
       <INFO dbtype="MYSQL" value="MD5(?1)"/>
+      <INFO dbtype="TIDB" value="MD5(?1)"/>
       <INFO dbtype="POLARDB_MYSQL" value="MD5(?1)"/>
       <INFO dbtype="OCEANBASE_MYSQL" value="MD5(?1)"/>
       <INFO dbtype="OCEANBASE_ORACLE" value="LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(UTL_RAW.CAST_TO_RAW(?1),2)))"/>
@@ -75,6 +77,19 @@
             MOD(EXTRACT(SECOND FROM ?1)::NUMERIC, ?2)
     END
 ) * INTERVAL '1 second')"/>
+      <INFO dbtype="GAUSS" value="(?1 - (
+    CASE ?3
+        WHEN 'h' THEN
+            MOD(EXTRACT(HOUR FROM ?1)::NUMERIC, ?2) * 3600
+            + EXTRACT(MINUTE FROM ?1) * 60
+            + EXTRACT(SECOND FROM ?1)
+        WHEN 'm' THEN
+            MOD(EXTRACT(MINUTE FROM ?1)::NUMERIC, ?2) * 60
+            + EXTRACT(SECOND FROM ?1)
+        WHEN 's' THEN
+            MOD(EXTRACT(SECOND FROM ?1)::NUMERIC, ?2)
+    END
+) * INTERVAL '1 second')"/>
       <INFO dbtype="POLARDB_POSTGRESQL" value="(?1 - (
     CASE ?3
         WHEN 'h' THEN
@@ -115,6 +130,21 @@
     END
 ) * INTERVAL '1 second')"/>
       <INFO dbtype="MYSQL" value="SUBTIME(?1,
+    SEC_TO_TIME(
+        CASE ?3
+            WHEN 'h' THEN
+                MOD(HOUR(?1), ?2) * 3600
+                + MINUTE(?1) * 60
+                + SECOND(?1)
+            WHEN 'm' THEN
+                MOD(MINUTE(?1), ?2) * 60
+                + SECOND(?1)
+            WHEN 's' THEN
+                MOD(SECOND(?1), ?2)
+        END
+        + MICROSECOND(?1) * 0.000001)
+)"/>
+      <INFO dbtype="TIDB" value="SUBTIME(?1,
     SEC_TO_TIME(
         CASE ?3
             WHEN 'h' THEN
@@ -324,9 +354,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEADD(DD,?2,?1)"/>
       <INFO dbtype="DB2" value="?1+?2 DAYS"/>
       <INFO dbtype="MYSQL" value="?1+INTERVAL ?2 DAY"/>
+      <INFO dbtype="TIDB" value="?1+INTERVAL ?2 DAY"/>
       <INFO dbtype="HSQL" value="DATEADD('dd', ?2, ?1)"/>
       <INFO dbtype="TERADATA" value="?1+CAST(?2 AS INTERVAL DAY)"/>
       <INFO dbtype="POSTGRES" value="?1+?2*interval '1 days'"/>
+      <INFO dbtype="GAUSS" value="?1+?2*interval '1 days'"/>
       <INFO dbtype="ESPROC" value="elapse(?1,?2)"/>
       <INFO dbtype="IMPALA" value="DAYS_ADD(?1,?2)"/>
       <INFO dbtype="DAMENG" value="CAST(DATEADD(DD,?2,?1) AS DATE)"/>
@@ -350,9 +382,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEADD(HH,?2,?1)"/>
       <INFO dbtype="DB2" value="?1+?2 HOURS"/>
       <INFO dbtype="MYSQL" value="?1+INTERVAL ?2 HOUR"/>
+      <INFO dbtype="TIDB" value="?1+INTERVAL ?2 HOUR"/>
       <INFO dbtype="HSQL" value="DATEADD('hh', ?2, ?1)"/>
       <INFO dbtype="TERADATA" value="?1+CAST(?2 AS INTERVAL HOUR)"/>
       <INFO dbtype="POSTGRES" value="?1+?2*interval '1 hours'"/>
+      <INFO dbtype="GAUSS" value="?1+?2*interval '1 hours'"/>
       <INFO dbtype="ESPROC" value="elapse@s(?1,(?2)*3600)"/>
       <INFO dbtype="IMPALA" value="HOURS_ADD(?1,?2)"/>
       <INFO dbtype="DAMENG" value="DATEADD(HH,?2,?1)"/>
@@ -376,9 +410,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEADD(MI,?2,?1)"/>
       <INFO dbtype="DB2" value="?1+?2 MINUTES"/>
       <INFO dbtype="MYSQL" value="?1+INTERVAL ?2 MINUTE"/>
+      <INFO dbtype="TIDB" value="?1+INTERVAL ?2 MINUTE"/>
       <INFO dbtype="HSQL" value="DATEADD('mi', ?2, ?1)"/>
       <INFO dbtype="TERADATA" value="?1+CAST(?2 AS INTERVAL MINUTE)"/>
       <INFO dbtype="POSTGRES" value="?1+?2*interval '1 minutes'"/>
+      <INFO dbtype="GAUSS" value="?1+?2*interval '1 minutes'"/>
       <INFO dbtype="ESPROC" value="elapse@s(?1,(?2)*60)"/>
       <INFO dbtype="IMPALA" value="MINUTES_ADD(?1,?2)"/>
       <INFO dbtype="DAMENG" value="DATEADD(MI,?2,?1)"/>
@@ -402,9 +438,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEADD(MM,?2,?1)"/>
       <INFO dbtype="DB2" value="?1+?2 MONTHS"/>
       <INFO dbtype="MYSQL" value="?1+INTERVAL ?2 MONTH"/>
+      <INFO dbtype="TIDB" value="?1+INTERVAL ?2 MONTH"/>
       <INFO dbtype="HSQL" value="DATEADD('mm', ?2, ?1)"/>
       <INFO dbtype="TERADATA" value="ADD_MONTHS(?1, ?2)"/>
       <INFO dbtype="POSTGRES" value="?1+?2*interval '1 months'"/>
+      <INFO dbtype="GAUSS" value="?1+?2*interval '1 months'"/>
       <INFO dbtype="ESPROC" value="elapse@m(?1,?2)"/>
       <INFO dbtype="IMPALA" value="MONTHS_ADD(?1,?2)"/>
       <INFO dbtype="DAMENG" value="ADD_MONTHS(?1, ?2)"/>
@@ -428,9 +466,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEADD(SS,?2,?1)"/>
       <INFO dbtype="DB2" value="?1+?2 SECONDS"/>
       <INFO dbtype="MYSQL" value="?1+INTERVAL ?2 SECOND"/>
+      <INFO dbtype="TIDB" value="?1+INTERVAL ?2 SECOND"/>
       <INFO dbtype="HSQL" value="DATEADD('ss', ?2, ?1)"/>
       <INFO dbtype="TERADATA" value="?1+CAST(?2 AS INTERVAL SECOND)"/>
       <INFO dbtype="POSTGRES" value="?1+?2*interval '1 seconds'"/>
+      <INFO dbtype="GAUSS" value="?1+?2*interval '1 seconds'"/>
       <INFO dbtype="ESPROC" value="elapse@s(?1,?2)"/>
       <INFO dbtype="IMPALA" value="SECONDS_ADD(?1,?2)"/>
       <INFO dbtype="DAMENG" value="DATEADD(SS,?2,?1)"/>
@@ -454,9 +494,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEADD(YY,?2,?1)"/>
       <INFO dbtype="DB2" value="?1+?2 YEARS"/>
       <INFO dbtype="MYSQL" value="?1+INTERVAL ?2 YEAR"/>
+      <INFO dbtype="TIDB" value="?1+INTERVAL ?2 YEAR"/>
       <INFO dbtype="HSQL" value="DATEADD('yy', ?2, ?1)"/>
       <INFO dbtype="TERADATA" value="ADD_MONTHS(?1, ?2*12)"/>
       <INFO dbtype="POSTGRES" value="?1+?2*interval '1 years'"/>
+      <INFO dbtype="GAUSS" value="?1+?2*interval '1 years'"/>
       <INFO dbtype="ESPROC" value="elapse@y(?1,?2)"/>
       <INFO dbtype="IMPALA" value="YEARS_ADD(?1,?2)"/>
       <INFO dbtype="DAMENG" value="ADD_MONTHS(?1, ?2 * 12)"/>
@@ -518,9 +560,11 @@ END"/>
       <INFO dbtype="SQLSVR" value=""/>
       <INFO dbtype="DB2" value=""/>
       <INFO dbtype="MYSQL" value=""/>
+      <INFO dbtype="TIDB" value=""/>
       <INFO dbtype="HSQL" value=""/>
       <INFO dbtype="TERADATA" value=""/>
       <INFO dbtype="POSTGRES" value=""/>
+      <INFO dbtype="GAUSS" value=""/>
 	  <INFO dbtype="ESPROC_SQL" value="CAST(?1,?2)"/>
       <INFO dbtype="ESPROC" value="case(&quot;?2&quot;,&quot;INT&quot;:int(?1),&quot;DECIMAL&quot;:decimal(?1),&quot;FLOAT&quot;: float(?1),&quot;VARCHAR&quot;:string(?1),&quot;DATE&quot;:date(?1),&quot;DATETIME&quot;:datetime(?1),&quot;BOOLEAN&quot;:bool(?1))"/>
       <INFO dbtype="IMPALA" value=""/>
@@ -543,6 +587,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="CEILING(?)"/>
 	  <INFO dbtype="ORACLE" value="CEIL(?)"/>
       <INFO dbtype="POSTGRES" value="CEIL(?)"/>
+      <INFO dbtype="GAUSS" value="CEIL(?)"/>
       <INFO dbtype="ESPROC" value="long(ceil(?1))"/>
 	  <INFO dbtype="DUCKDB" value="CEIL(?)"/>
 	  <INFO dbtype="SNOWFLAKE" value="CEIL(?)"/>
@@ -555,7 +600,9 @@ END"/>
       <INFO dbtype="ESPROC" value="ceil@s(?1,?2)"/>
 	  <INFO dbtype="ORACLE" value="(CEIL(?1 * POWER(10, ?2)) / POWER(10, ?2))"/>
 	  <INFO dbtype="MYSQL" value="(CEILING(?1 * POWER(10, ?2)) / POWER(10, ?2))"/>
+	  <INFO dbtype="TIDB" value="(CEILING(?1 * POWER(10, ?2)) / POWER(10, ?2))"/>
 	  <INFO dbtype="POSTGRES" value="(CEIL(?1 * POWER(10, ?2)) / POWER(10, ?2))"/>
+	  <INFO dbtype="GAUSS" value="(CEIL(?1 * POWER(10, ?2)) / POWER(10, ?2))"/>
 	  <INFO dbtype="SNOWFLAKE" value="ceil(?1,?2)"/>
 	  <INFO dbtype="DUCKDB" value="CEILING(?1*POWER(10,?2))/POWER(10,?2)"/>
 	  <INFO dbtype="SQLSVR" value="CEILING(?1*POWER(10,?2))/POWER(10,?2)"/>
@@ -574,6 +621,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="CHAR(?)"/>
 	  <INFO dbtype="ORACLE" value="NCHR(?1)"/>
       <INFO dbtype="MYSQL" value="CHAR(?)"/>
+      <INFO dbtype="TIDB" value="CHAR(?)"/>
       <INFO dbtype="HSQL" value="CHAR(?)"/>
       <INFO dbtype="ESPROC" value="char(?1)"/>
 	  <INFO dbtype="DUCKDB" value="chr(?1)"/>
@@ -592,7 +640,9 @@ END"/>
       <INFO dbtype="TERADATA" value=""/>
 	  <INFO dbtype="ORACLE" value="NVL(?1,'')|| NVL(?2,'')"/>
 	  <INFO dbtype="MYSQL" value="CONCAT(IFNULL(NULLIF(?1,''),''),IFNULL(NULLIF(?2,''),''))"/>
+	  <INFO dbtype="TIDB" value="CONCAT(IFNULL(NULLIF(?1,''),''),IFNULL(NULLIF(?2,''),''))"/>
       <INFO dbtype="POSTGRES" value="concat(?1,?2)"/>
+      <INFO dbtype="GAUSS" value="concat(?1,?2)"/>
       <INFO dbtype="ESPROC" value="concat(?1,?2)"/>
 	  <INFO dbtype="ESPROC_SQL" value="CONCAT(?1,?2)"/>
 	  <INFO dbtype="BIGQUERY" value="CONCAT(IFNULL(NULLIF(?1,''),''),IFNULL(NULLIF(?2,''),''))"/>
@@ -635,7 +685,9 @@ END"/>
 	  <INFO dbtype="DUCKDB" value="TRY_CAST(printf('%04d-%02d-%02d',?1,?2,?3) AS DATE)"/>
 	  <INFO dbtype="SNOWFLAKE" value="DATE_FROM_PARTS(?1,?2,?3)"/>
 	  <INFO dbtype="MYSQL" value="STR_TO_DATE(CONCAT(?1,'-',?2,'-',?3),'%Y-%m-%d')"/>
+	  <INFO dbtype="TIDB" value="STR_TO_DATE(CONCAT(?1,'-',?2,'-',?3),'%Y-%m-%d')"/>
 	  <INFO dbtype="POSTGRES" value="make_date(?1,?2,?3)"/>
+	  <INFO dbtype="GAUSS" value="make_date(?1,?2,?3)"/>
 	  <INFO dbtype="BIGQUERY" value="DATE(CONCAT(?1,'-',?2,'-',?3))"/>
 	  <INFO dbtype="SPARKSQL" value="make_date(?1,?2,?3)"/>
 	  <INFO dbtype="DAMENG" value="CAST(?1||'-'||?2||'-'||?3 AS DATE)"/>
@@ -673,6 +725,7 @@ END"/>
 	  <INFO dbtype="ORACLE" value="TO_DATE(?1,?2)"/>
 	  <INFO dbtype="HSQL" value="TO_DATE(?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="TO_DATE(?1,?2)"/>
+	  <INFO dbtype="GAUSS" value="TO_DATE(?1,?2)"/>
 	  <INFO dbtype="SNOWFLAKE" value="to_date(?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="to_timestamp(?1,?2)"/>
 	  <INFO dbtype="HIVE" value="DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(?1,?2)), 'yyyy-MM-dd')"/>
@@ -687,9 +740,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="CAST(?1 AS DATE)"/>
       <INFO dbtype="DB2" value="DATE(?)"/>
       <INFO dbtype="MYSQL" value="DATE_FORMAT(?,'%Y-%m-%d')"/>
+      <INFO dbtype="TIDB" value="DATE_FORMAT(?,'%Y-%m-%d')"/>
       <INFO dbtype="HSQL" value="CAST(TO_DATE(?,'YYYY-MM-DD') AS DATE)"/>
       <INFO dbtype="TERADATA" value="CAST(? AS DATE FORMAT 'YYYY-MM-DD')"/>
       <INFO dbtype="POSTGRES" value="TO_DATE(?,'YYYY-MM-DD')"/>
+      <INFO dbtype="GAUSS" value="TO_DATE(?,'YYYY-MM-DD')"/>
       <INFO dbtype="ESPROC" value="date(string(?1),&quot;yyyy-MM-dd&quot;)"/>
 	  <INFO dbtype="ESPROC_SQL" value="DATE(?1)"/>
       <INFO dbtype="DAMENG" value="CAST(?1 AS DATE)"/>
@@ -715,7 +770,9 @@ END"/>
 	  <INFO dbtype="ORACLE" value="TO_CHAR(?1,?2)"/>
 	  <INFO dbtype="DUCKDB" value="strftime(?1,?2)"/>
 	  <INFO dbtype="MYSQL" value="DATE_FORMAT(?1,?2)"/>
+	  <INFO dbtype="TIDB" value="DATE_FORMAT(?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="TO_CHAR(?1,?2)"/>
+	  <INFO dbtype="GAUSS" value="TO_CHAR(?1,?2)"/>
 	  <INFO dbtype="BIGQUERY" value="FORMAT_DATE(?2,?1)"/>
 	  <INFO dbtype="SNOWFLAKE" value="to_varchar(?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="date_format(?1,?2)"/>	 
@@ -736,9 +793,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="CONVERT(CHAR,?,120)"/>
       <INFO dbtype="DB2" value="TO_CHAR(?,'YYYY-MM-DD HH:MI:SS')"/>
       <INFO dbtype="MYSQL" value="DATE_FORMAT(?,'%Y-%m-%d %H:%i:%S')"/>
+      <INFO dbtype="TIDB" value="DATE_FORMAT(?,'%Y-%m-%d %H:%i:%S')"/>
       <INFO dbtype="HSQL" value=""/>
       <INFO dbtype="TERADATA" value=""/>
       <INFO dbtype="POSTGRES" value=""/>
+      <INFO dbtype="GAUSS" value=""/>
       <INFO dbtype="ESPROC" value="string(?1,&quot;yyyy-MM-dd HH:mm:ss&quot;)"/>
 	  <INFO dbtype="ESPROC_SQL" value="DATETOCHAR(?1)"/>
       <INFO dbtype="IMPALA" value="CAST(? as STRING)"/>
@@ -762,7 +821,9 @@ END"/>
       <INFO dbtype="ORACLE" value=""/>
       <INFO dbtype="TERADATA" value=""/>
 	  <INFO dbtype="POSTGRES" value=""/>
+	  <INFO dbtype="GAUSS" value=""/>
 	  <INFO dbtype="MYSQL" value=""/>
+	  <INFO dbtype="TIDB" value=""/>
       <INFO dbtype="ESPROC" value="day(?1)"/>
 	  <INFO dbtype="ESPROC_SQL" value="DAY(?1)"/>
 	  <INFO dbtype="DUCKDB" value="day(?1)"/>
@@ -784,6 +845,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEPART(DY,?)"/>
       <INFO dbtype="TERADATA" value="TD_DAY_OF_YEAR(?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(DOY FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(DOY FROM ?)"/>
       <INFO dbtype="ESPROC" value="ifn(interval(date(year(?1)-1,12,31),date(?1)))"/>
       <INFO dbtype="IMPALA" value="DAYOFYEAR(CAST(? AS TIMESTAMP))"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(DAYOFYEAR FROM ?)"/>
@@ -804,9 +866,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEPART(WEEKDAY, ?)"/>
       <INFO dbtype="DB2" value="DAYOFWEEK(?1)"/>
       <INFO dbtype="MYSQL" value="DAYOFWEEK(?1)"/>
+      <INFO dbtype="TIDB" value="DAYOFWEEK(?1)"/>
       <INFO dbtype="HSQL" value="DAYOFWEEK(?1)"/>
       <INFO dbtype="TERADATA" value="DAYOFWEEK(?1)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(ISODOW FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(ISODOW FROM ?)"/>
       <INFO dbtype="ESPROC" value="day@w(?1)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(DAYOFWEEK FROM ?)"/>
 	  <INFO dbtype="DUCKDB" value="DAYOFWEEK(?1)+1"/>
@@ -828,9 +892,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="CAST(?1 AS DECIMAL(?2,?3))"/>
       <INFO dbtype="DB2" value="DECIMAL(?1,?2,?3)"/>
       <INFO dbtype="MYSQL" value="CAST(?1 AS DECIMAL(?2,?3))"/>
+      <INFO dbtype="TIDB" value="CAST(?1 AS DECIMAL(?2,?3))"/>
       <INFO dbtype="HSQL" value="CAST(?1 AS DECIMAL(?2,?3))"/>
       <INFO dbtype="TERADATA" value="CAST(?1 AS DECIMAL(?2,?3))"/>
       <INFO dbtype="POSTGRES" value="CAST(?1 AS NUMERIC(?2,?3))"/>
+      <INFO dbtype="GAUSS" value="CAST(?1 AS NUMERIC(?2,?3))"/>
       <INFO dbtype="ESPROC" value="round(decimal(?1),?3)"/>
       <INFO dbtype="IMPALA" value="CAST(?1 as DECIMAL(?2,?3))"/>
       <INFO dbtype="DAMENG" value="CAST(?1 AS DECIMAL(?2,?3))"/>
@@ -878,6 +944,7 @@ END"/>
 	  <INFO dbtype="ORACLE" value="floor(?1)"/>
 	  <INFO dbtype="DUCKDB" value="floor(?1)"/>
 	  <INFO dbtype="POSTGRES" value="floor(?1)"/>
+	  <INFO dbtype="GAUSS" value="floor(?1)"/>
 	  <INFO dbtype="SNOWFLAKE" value="floor(?1)"/>
 	  <INFO dbtype="HIVE" value="floor(?1)"/>
 	  <INFO dbtype="DORIS" value="floor(?1)"/>
@@ -889,7 +956,9 @@ END"/>
       <INFO dbtype="ESPROC" value="floor@s(?1,?2)"/>
 	  <INFO dbtype="ORACLE" value="(FLOOR(?1*POWER(10,?2))/POWER(10,?2))"/>
 	  <INFO dbtype="MYSQL" value="(FLOOR(?1 * POWER(10,?2))/POWER(10,?2))"/>
+	  <INFO dbtype="TIDB" value="(FLOOR(?1 * POWER(10,?2))/POWER(10,?2))"/>
 	  <INFO dbtype="POSTGRES" value="TRUNC(?1,?2)"/>
+	  <INFO dbtype="GAUSS" value="TRUNC(?1,?2)"/>
 	  <INFO dbtype="SNOWFLAKE" value="floor(?1,?2)"/>
 	  <INFO dbtype="DUCKDB" value="(FLOOR(?1*POWER(10,?2))/POWER(10,?2))"/>
 	  <INFO dbtype="SQLSVR" value="FLOOR(?1*POWER(10,?2))/POWER(10,?2)"/>
@@ -907,9 +976,11 @@ END"/>
     <FUNCTION name="HOUR" paramcount="1" value="">
       <INFO dbtype="ORACLE" value="EXTRACT(HOUR FROM ?)"/>
 	  <INFO dbtype="MYSQL" value="EXTRACT(HOUR FROM ?)"/>
+	  <INFO dbtype="TIDB" value="EXTRACT(HOUR FROM ?)"/>
       <INFO dbtype="SQLSVR" value="DATEPART(HH, ?)"/>
       <INFO dbtype="TERADATA" value="EXTRACT(HOUR FROM ?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(HOUR FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(HOUR FROM ?)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(HOUR FROM ?)"/>
       <INFO dbtype="ESPROC" value="hour(?1)"/>
 	  <INFO dbtype="DUCKDB" value="hour(?1)"/>
@@ -930,9 +1001,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="CHARINDEX(?1,?2,?3)"/>
       <INFO dbtype="DB2" value="LOCATE(?1,?2,?3)"/>
       <INFO dbtype="MYSQL" value="LOCATE(?2,?1,?3)"/>
+      <INFO dbtype="TIDB" value="LOCATE(?2,?1,?3)"/>
       <INFO dbtype="HSQL" value="LOCATE(?1,?2,?3)"/>
       <INFO dbtype="TERADATA" value="N/A"/>
       <INFO dbtype="POSTGRES" value="N/A"/>
+      <INFO dbtype="GAUSS" value="N/A"/>
       <INFO dbtype="ESPROC" value="ifn(pos(?2,?1,?3),0)"/>
       <INFO dbtype="IMPALA" value="LOCATE(?1,?2,?3)"/>
       <INFO dbtype="DAMENG" value="INSTR(?2,?1,?3)"/>
@@ -956,9 +1029,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="CHARINDEX(?1,?2)"/>
       <INFO dbtype="DB2" value="LOCATE(?1,?2)"/>
       <INFO dbtype="MYSQL" value="LOCATE(?2,?1)"/>
+      <INFO dbtype="TIDB" value="LOCATE(?2,?1)"/>
       <INFO dbtype="HSQL" value="LOCATE(?1,?2)"/>
       <INFO dbtype="TERADATA" value="INDEX(?2,?1)"/>
       <INFO dbtype="POSTGRES" value="strpos(?2,?1)"/>
+      <INFO dbtype="GAUSS" value="strpos(?2,?1)"/>
       <INFO dbtype="ESPROC" value="ifn(pos(?2,?1),0)"/>
       <INFO dbtype="IMPALA" value="LOCATE(?1,?2)"/>
       <INFO dbtype="DAMENG" value="INSTR(?2,?1)"/>
@@ -980,9 +1055,11 @@ END"/>
       <INFO dbtype="ORACLE" value="CAST(? AS INT)"/>
       <INFO dbtype="SQLSVR" value="CAST(? AS INT)"/>
       <INFO dbtype="MYSQL" value="CAST(? AS SIGNED)"/>
+      <INFO dbtype="TIDB" value="CAST(? AS SIGNED)"/>
       <INFO dbtype="HSQL" value="CAST(? AS INT)"/>
       <INFO dbtype="TERADATA" value="CAST(? AS INT)"/>
       <INFO dbtype="POSTGRES" value="CAST(? AS INT)"/>
+      <INFO dbtype="GAUSS" value="CAST(? AS INT)"/>
       <INFO dbtype="ESPROC" value="long(?1)"/>
       <INFO dbtype="IMPALA" value="CAST(? as INT)"/>
       <INFO dbtype="DAMENG" value="CAST(? AS INT)"/>
@@ -1004,6 +1081,7 @@ END"/>
       <INFO dbtype="ORACLE" value="SUBSTR(?1,1,?2)"/>
       <INFO dbtype="TERADATA" value="SUBSTR(?1,1,?2)"/>
       <INFO dbtype="POSTGRES" value="SUBSTR(?1,1,?2)"/>
+      <INFO dbtype="GAUSS" value="SUBSTR(?1,1,?2)"/>
       <INFO dbtype="ESPROC" value="left(?1,?2)"/>
       <INFO dbtype="IMPALA" value="STRLEFT(?1,?2)"/>
 	  <INFO dbtype="BIGQUERY" value="SUBSTR(?1,1,?2)"/>
@@ -1022,6 +1100,7 @@ END"/>
       <INFO dbtype="ORACLE" value="SUBSTR(?1,LENGTH(?1)-?2+1,?2)"/>
       <INFO dbtype="TERADATA" value="SUBSTR(?1,LENGTH(?1)-?2+1,?2)"/>
       <INFO dbtype="POSTGRES" value="SUBSTR(?1,LENGTH(?1)-?2+1,?2)"/>
+      <INFO dbtype="GAUSS" value="SUBSTR(?1,LENGTH(?1)-?2+1,?2)"/>
       <INFO dbtype="ESPROC" value="right(?1,?2)"/>
       <INFO dbtype="IMPALA" value="STRRIGHT(?1,?2)"/>
 	  <INFO dbtype="BIGQUERY" value="SUBSTR(?1,LENGTH(?1)-?2+1,?2)"/>
@@ -1040,9 +1119,11 @@ END"/>
       <INFO dbtype="ORACLE" value="LENGTH(?)"/>
       <INFO dbtype="DB2" value="LENGTH(?)"/>
       <INFO dbtype="MYSQL" value="CHAR_LENGTH(?)"/>
+      <INFO dbtype="TIDB" value="CHAR_LENGTH(?)"/>
       <INFO dbtype="HSQL" value="CHAR_LENGTH(?)"/>
       <INFO dbtype="TERADATA" value="CHAR_LENGTH(?)"/>
       <INFO dbtype="POSTGRES" value="CHAR_LENGTH(?)"/>
+      <INFO dbtype="GAUSS" value="CHAR_LENGTH(?)"/>
       <INFO dbtype="ESPROC" value="len(?1)"/>
       <INFO dbtype="IMPALA" value="LENGTH(?)"/>
 	  <INFO dbtype="BIGQUERY" value="LENGTH(?)"/>
@@ -1074,6 +1155,7 @@ END"/>
       <INFO dbtype="ORACLE" value="LOG(10,?)"/>
       <INFO dbtype="TERADATA" value="LOG(?)"/>
       <INFO dbtype="POSTGRES" value="LOG(?)"/>
+      <INFO dbtype="GAUSS" value="LOG(?)"/>
       <INFO dbtype="ESPROC" value="lg(?1)"/>
 	  <INFO dbtype="DUCKDB" value="log10(?1)"/>
 	  <INFO dbtype="SNOWFLAKE" value="log10(?1)"/>
@@ -1107,6 +1189,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEPART(MI,?)"/>
       <INFO dbtype="TERADATA" value="EXTRACT(MINUTE FROM ?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(MINUTE FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(MINUTE FROM ?)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(MINUTE FROM ?)"/>
       <INFO dbtype="ESPROC" value="minute(?1)"/>
 	  <INFO dbtype="DUCKDB" value="minute(?1)"/>
@@ -1117,6 +1200,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="CAST(EXTRACT(MINUTE FROM ?1) AS INT)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="EXTRACT(MINUTE FROM ?)"/>
 	  <INFO dbtype="MYSQL" value="EXTRACT(MINUTE FROM ?)"/>
+	  <INFO dbtype="TIDB" value="EXTRACT(MINUTE FROM ?)"/>
 	  <INFO dbtype="OPENGAUSS" value="CAST(EXTRACT(MINUTE FROM ?1) AS INTEGER)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="date_part('minute',?1)::int"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="EXTRACT(MINUTE FROM ?)"/>
@@ -1126,8 +1210,10 @@ END"/>
     <FUNCTION name="MOD" paramcount="2" value="">
       <INFO dbtype="SQLSVR" value="?1 % ?2"/>
       <INFO dbtype="MYSQL" value="?1 % ?2"/>
+      <INFO dbtype="TIDB" value="?1 % ?2"/>
       <INFO dbtype="TERADATA" value="?1 MOD ?2"/>
       <INFO dbtype="POSTGRES" value="?1 % ?2"/>
+      <INFO dbtype="GAUSS" value="?1 % ?2"/>
       <INFO dbtype="ESPROC" value="((?1)%(?2))"/>
 	  <INFO dbtype="DUCKDB" value="?1 % ?2"/>
 	  <INFO dbtype="SNOWFLAKE" value="MOD(?1,?2)"/>
@@ -1141,6 +1227,7 @@ END"/>
       <INFO dbtype="ORACLE" value="EXTRACT(MONTH FROM ?)"/>
       <INFO dbtype="TERADATA" value="EXTRACT(MONTH FROM ?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(MONTH FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(MONTH FROM ?)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(MONTH FROM ?)"/>
       <INFO dbtype="ESPROC" value="month(?1)"/>
 	  <INFO dbtype="DUCKDB" value="month(?1)"/>
@@ -1151,6 +1238,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="CAST(EXTRACT(MONTH FROM ?1) AS INT)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="EXTRACT(MONTH FROM ?)"/>
 	  <INFO dbtype="MYSQL" value="EXTRACT(MONTH FROM ?)"/>
+	  <INFO dbtype="TIDB" value="EXTRACT(MONTH FROM ?)"/>
 	  <INFO dbtype="OPENGAUSS" value="CAST(EXTRACT(MONTH FROM ?1) AS INTEGER)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="date_part('month',?1)::int"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="EXTRACT(MONTH FROM ?)"/>
@@ -1164,6 +1252,7 @@ END"/>
       <INFO dbtype="HSQL" value="NOW"/>
       <INFO dbtype="TERADATA" value="CURRENT_TIMESTAMP"/>
       <INFO dbtype="POSTGRES" value="NOW()"/>
+      <INFO dbtype="GAUSS" value="NOW()"/>
       <INFO dbtype="ESPROC" value="now()"/>
 	  <INFO dbtype="ESPROC_SQL" value="NOW()"/>
       <INFO dbtype="IMPALA" value="NOW()"/>
@@ -1194,9 +1283,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="CAST(? AS VARCHAR)"/>
       <INFO dbtype="DB2" value="CHAR(?)"/>
       <INFO dbtype="MYSQL" value="CAST(? AS CHAR)"/>
+      <INFO dbtype="TIDB" value="CAST(? AS CHAR)"/>
       <INFO dbtype="HSQL" value="CONVERT(?, SQL_VARCHAR)"/>
       <INFO dbtype="TERADATA" value="TO_CHAR(?)"/>
       <INFO dbtype="POSTGRES" value="CAST(? AS TEXT)"/>
+      <INFO dbtype="GAUSS" value="CAST(? AS TEXT)"/>
       <INFO dbtype="ESPROC" value="string(?1)"/>
       <INFO dbtype="IMPALA" value="CAST(? as STRING)"/>
       <INFO dbtype="DAMENG" value="TO_CHAR(?)"/>
@@ -1228,6 +1319,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEPART(QQ,?)"/>
       <INFO dbtype="TERADATA" value="TD_QUARTER_OF_YEAR(?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(QUARTER FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(QUARTER FROM ?)"/>
       <INFO dbtype="ESPROC" value="int(ceil(month(?1)/3))"/>
       <INFO dbtype="IMPALA" value="DECODE(MONTH(TRUNC(?,'Q')),1,1,4,2,7,3,10,4)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(QUARTER FROM ?)"/>
@@ -1239,6 +1331,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="CAST(EXTRACT(QUARTER FROM ?1) AS INT)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="EXTRACT(QUARTER FROM ?)"/>
 	  <INFO dbtype="MYSQL" value="EXTRACT(QUARTER FROM ?)"/>
+	  <INFO dbtype="TIDB" value="EXTRACT(QUARTER FROM ?)"/>
 	  <INFO dbtype="OPENGAUSS" value="CAST(((EXTRACT(MONTH from ?1)+2)/3) as INTEGER)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="date_part('quarter',?1)::int"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="EXTRACT(QUARTER FROM ?)"/>
@@ -1249,7 +1342,9 @@ END"/>
       <INFO dbtype="ORACLE" value="DBMS_RANDOM.VALUE(0,1)"/>
       <INFO dbtype="TERADATA" value="RANDOM(0,1)"/>
 	  <INFO dbtype="MYSQL" value="RAND()"/>
+	  <INFO dbtype="TIDB" value="RAND()"/>
       <INFO dbtype="POSTGRES" value="RANDOM()"/>
+      <INFO dbtype="GAUSS" value="RANDOM()"/>
       <INFO dbtype="ESPROC" value="rand()"/>
 	  <INFO dbtype="DUCKDB" value="RANDOM()"/>
 	  <INFO dbtype="SNOWFLAKE" value="uniform(0,1,random())"/>
@@ -1272,7 +1367,9 @@ END"/>
       <INFO dbtype="ORACLE" value="CAST(DBMS_RANDOM.VALUE(0, ?) as INTEGER)"/>
       <INFO dbtype="TERADATA" value="RANDOM(0,?)"/>
 	  <INFO dbtype="MYSQL" value="CAST((rand() * ?1) AS SIGNED)"/>
+	  <INFO dbtype="TIDB" value="CAST((rand() * ?1) AS SIGNED)"/>
       <INFO dbtype="POSTGRES" value="CAST((random()* ?1) AS INT)"/>
+      <INFO dbtype="GAUSS" value="CAST((random()* ?1) AS INT)"/>
       <INFO dbtype="ESPROC" value="(rand@s(?1),rand())"/>
 	  <INFO dbtype="DUCKDB" value="CAST(RANDOM()* ?1 as INTEGER)"/>
 	  <INFO dbtype="SNOWFLAKE" value="CAST(uniform(0,?1,random()) as INTEGER)"/>
@@ -1324,6 +1421,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEPART(SS,?)"/>
       <INFO dbtype="TERADATA" value="CAST(EXTRACT(SECOND FROM ?) AS INT)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(SECOND FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(SECOND FROM ?)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(SECOND FROM ?)"/>
       <INFO dbtype="ESPROC" value="second(?1)"/>
 	  <INFO dbtype="DUCKDB" value="second(?1)"/>
@@ -1334,6 +1432,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="CAST(EXTRACT(SECOND FROM ?1) AS INT)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="EXTRACT(SECOND FROM ?)"/>
 	  <INFO dbtype="MYSQL" value="EXTRACT(SECOND FROM ?)"/>
+	  <INFO dbtype="TIDB" value="EXTRACT(SECOND FROM ?)"/>
 	  <INFO dbtype="OPENGAUSS" value="CAST(EXTRACT(SECOND FROM ?1) AS INTEGER)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="date_part('second',?1)::int"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="EXTRACT(SECOND FROM ?)"/>
@@ -1368,6 +1467,7 @@ END"/>
     <FUNCTION name="SUBSTR" paramcount="3" value="">
       <INFO dbtype="SQLSVR" value="SUBSTRING(?1,?2,?3)"/>
       <INFO dbtype="POSTGRES" value="SUBSTR(?1,?2,?3)"/>
+      <INFO dbtype="GAUSS" value="SUBSTR(?1,?2,?3)"/>
       <INFO dbtype="ESPROC" value="mid(?1,?2,?3)"/>
       <INFO dbtype="DAMENG" value="SUBSTR(?1,?2,?3)"/>
 	  <INFO dbtype="DUCKDB" value="SUBSTR(?1,?2,?3)"/>
@@ -1381,6 +1481,7 @@ END"/>
     <FUNCTION name="SUBSTR" paramcount="2" value="">
       <INFO dbtype="SQLSVR" value="SUBSTRING(?1,?2,len(?1)-?2+1)"/>
       <INFO dbtype="POSTGRES" value="SUBSTR(?1,?2)"/>
+      <INFO dbtype="GAUSS" value="SUBSTR(?1,?2)"/>
       <INFO dbtype="ESPROC" value="mid(?1,?2)"/>
       <INFO dbtype="DAMENG" value="SUBSTR(?1,?2)"/>
 	  <INFO dbtype="DUCKDB" value="SUBSTR(?1,?2)"/>
@@ -1406,7 +1507,9 @@ END"/>
 	  <INFO dbtype="SNOWFLAKE" value="TIME_FROM_PARTS(?1,?2,?3)"/>
 	  <INFO dbtype="DUCKDB" value="TRY_CAST(printf('%02d:%02d:%02d',?1,?2,?3) AS TIME)"/>
 	  <INFO dbtype="MYSQL" value="MAKETIME(?1,?2,?3)"/>
+	  <INFO dbtype="TIDB" value="MAKETIME(?1,?2,?3)"/>
 	  <INFO dbtype="POSTGRES" value="MAKE_TIME(?1,?2,?3)"/>
+	  <INFO dbtype="GAUSS" value="MAKE_TIME(?1,?2,?3)"/>
 	  <INFO dbtype="BIGQUERY" value="TIME(?1,?2,?3)"/>
 	  <INFO dbtype="SPARKSQL" value="date_format(to_timestamp(concat_ws(':', lpad(?1,2,'0'), lpad(?2,2,'0'), lpad(?3,2,'0')), 'HH:mm:ss'),'HH:mm:ss') "/>
 	  <INFO dbtype="CLICKHOUSE" value="IF(toHour(makeDateTime(1970, 1, 1, ?1, ?2, ?3)) = ?1
@@ -1433,10 +1536,12 @@ END"/>
 	</FUNCTION>
 	<FUNCTION name="TIME" paramcount="1" value="">
 	  <INFO dbtype="MYSQL" value="TIME(?)"/>
+	  <INFO dbtype="TIDB" value="TIME(?)"/>
 	  <INFO dbtype="HSQL" value="CAST(?1 AS TIME)"/>
 	  <INFO dbtype="ORACLE" value="TO_CHAR(TO_DATE(?1,'HH24:MI:SS'),'HH24:MI:SS')"/>
       <INFO dbtype="ESPROC" value="time(?1,&quot;HH:mm:ss&quot;)"/>
 	  <INFO dbtype="POSTGRES" value="CAST(?1 AS TIME)"/>
+	  <INFO dbtype="GAUSS" value="CAST(?1 AS TIME)"/>
 	  <INFO dbtype="BIGQUERY" value="CAST(?1 AS TIME)"/>
 	  <INFO dbtype="DUCKDB" value="CAST(?1 AS TIME)"/>
 	  <INFO dbtype="SNOWFLAKE" value="to_time(?1)"/>
@@ -1460,7 +1565,9 @@ END"/>
 	  <INFO dbtype="DUCKDB" value="(?1+?2)"/>
 	  <INFO dbtype="SNOWFLAKE" value="TIMESTAMP_FROM_PARTS(?1,?2)"/>
 	  <INFO dbtype="MYSQL" value="STR_TO_DATE(CONCAT(?1,' ',?2), '%Y-%m-%d %H:%i:%s')"/>
+	  <INFO dbtype="TIDB" value="STR_TO_DATE(CONCAT(?1,' ',?2), '%Y-%m-%d %H:%i:%s')"/>
 	  <INFO dbtype="POSTGRES" value="(?1+?2)"/>
+	  <INFO dbtype="GAUSS" value="(?1+?2)"/>
 	  <INFO dbtype="BIGQUERY" value="datetime(?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="to_timestamp(concat_ws(' ', cast(?1 as string),?2), 'yyyy-MM-dd HH:mm:ss')"/>
 	  <INFO dbtype="CLICKHOUSE" value="parseDateTimeBestEffort(concat(toString(?1),' ', ?2))"/>
@@ -1485,10 +1592,12 @@ END"/>
     <FUNCTION name="TIMESTAMP" paramcount="1" value="">
       <INFO dbtype="ORACLE" value="TO_TIMESTAMP(?,'YYYY-MM-DD HH24:MI:SS')"/>
 	  <INFO dbtype="MYSQL" value="STR_TO_DATE(?,'%Y-%m-%d %H:%i:%s')"/>
+	  <INFO dbtype="TIDB" value="STR_TO_DATE(?,'%Y-%m-%d %H:%i:%s')"/>
       <INFO dbtype="SQLSVR" value="CONVERT(DATETIME,?,120)"/>
       <INFO dbtype="DB2" value="TO_DATE(?,'YYYY-MM-DD HH24:MI:SS')"/>
       <INFO dbtype="TERADATA" value="TO_TIMESTAMP(?,'YYYY-MM-DD HH24:MI:SS')"/>
       <INFO dbtype="POSTGRES" value="TO_TIMESTAMP(?,'YYYY-MM-DD HH24:MI:SS')"/>
+      <INFO dbtype="GAUSS" value="TO_TIMESTAMP(?,'YYYY-MM-DD HH24:MI:SS')"/>
       <INFO dbtype="ESPROC" value="datetime(?1,&quot;yyyy-MM-dd HH:mm:ss&quot;)"/>
       <INFO dbtype="IMPALA" value="CAST(? as TIMESTAMP)"/>
       <INFO dbtype="DAMENG" value="CAST(? as TIMESTAMP)"/>
@@ -1512,8 +1621,10 @@ END"/>
       <INFO dbtype="SQLSVR" value="CAST(GETDATE() AS DATE)"/>
       <INFO dbtype="DB2" value="CURRENT DATE"/>
       <INFO dbtype="MYSQL" value="CURDATE()"/>
+      <INFO dbtype="TIDB" value="CURDATE()"/>
       <INFO dbtype="TERADATA" value="DATE"/>
       <INFO dbtype="POSTGRES" value="CURRENT_DATE"/>
+      <INFO dbtype="GAUSS" value="CURRENT_DATE"/>
       <INFO dbtype="ESPROC" value="now@d()"/>
 	  <INFO dbtype="ESPROC_SQL" value="TODAY()"/>
       <INFO dbtype="IMPALA" value="TRUNC(NOW(),'dd')"/>
@@ -1536,6 +1647,7 @@ END"/>
       <INFO dbtype="SQLSVR" value="LTRIM(RTRIM(?))"/>
       <INFO dbtype="DB2" value="LTRIM(RTRIM(?))"/>
       <INFO dbtype="POSTGRES" value="LTRIM(RTRIM(?))"/>
+      <INFO dbtype="GAUSS" value="LTRIM(RTRIM(?))"/>
       <INFO dbtype="ESPROC" value="trim(?1)"/>
 	  <INFO dbtype="DUCKDB" value="trim(?1)"/>
 	  <INFO dbtype="SNOWFLAKE" value="trim(?1)"/>
@@ -1547,6 +1659,7 @@ END"/>
     <FUNCTION name="TRUNC" paramcount="2" value="">
       <INFO dbtype="SQLSVR" value="CONVERT(BIGINT,?1*POWER(10,?2))/POWER(10.0,?2)"/>
       <INFO dbtype="MYSQL" value="TRUNCATE(?1,?2)"/>
+      <INFO dbtype="TIDB" value="TRUNCATE(?1,?2)"/>
       <INFO dbtype="ESPROC" value="if(?1&lt;0,floor@s(?1,?2),floor(?1,?2))"/>
       <INFO dbtype="IMPALA" value="CAST(?1*POWER(10,?2) AS BIGINT)/POWER(10.0,?2)"/>
 	  <INFO dbtype="DUCKDB" value="trunc(?1,?2)"/>
@@ -1570,9 +1683,11 @@ END"/>
       <INFO dbtype="SQLSVR" value="DATEPART(WW,?)"/>
       <INFO dbtype="DB2" value="WEEK(?)"/>
       <INFO dbtype="MYSQL" value="WEEK(?)"/>
+      <INFO dbtype="TIDB" value="WEEK(?)"/>
       <INFO dbtype="HSQL" value="WEEK(?)"/>
       <INFO dbtype="TERADATA" value="TD_WEEK_OF_YEAR(?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(WEEK FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(WEEK FROM ?)"/>
       <INFO dbtype="ESPROC" value="ifn(int(ceil(interval(pdate@w(date(year(?1),1,7)),date(?1))/7)))"/>
       <INFO dbtype="DAMENG" value="WEEK(?1,1)"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(WEEK FROM ?)"/>
@@ -1593,6 +1708,7 @@ END"/>
       <INFO dbtype="ORACLE" value="EXTRACT(YEAR FROM ?)"/>
       <INFO dbtype="TERADATA" value="EXTRACT(YEAR FROM ?)"/>
       <INFO dbtype="POSTGRES" value="EXTRACT(YEAR FROM ?)"/>
+      <INFO dbtype="GAUSS" value="EXTRACT(YEAR FROM ?)"/>
       <INFO dbtype="ESPROC" value="year(?1)"/>
       <INFO dbtype="IMPALA" value="YEAR(CAST(? AS TIMESTAMP))"/>
 	  <INFO dbtype="BIGQUERY" value="EXTRACT(YEAR FROM ?)"/>
@@ -1604,6 +1720,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="CAST(EXTRACT(YEAR FROM ?1) AS INT)"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="EXTRACT(YEAR FROM ?)"/>
 	  <INFO dbtype="MYSQL" value="EXTRACT(YEAR FROM ?)"/>
+	  <INFO dbtype="TIDB" value="EXTRACT(YEAR FROM ?)"/>
 	  <INFO dbtype="OPENGAUSS" value="CAST(EXTRACT(YEAR FROM ?1) AS INTEGER)"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="date_part('year',?1)::int"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="EXTRACT(YEAR FROM ?)"/>
@@ -1624,6 +1741,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="N/A"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL ?2 DAY), ?1 + ?2)"/>
 	  <INFO dbtype="MYSQL" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL ?2 DAY), ?1 + ?2)"/>
+	  <INFO dbtype="TIDB" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL ?2 DAY), ?1 + ?2)"/>
 	  <INFO dbtype="OPENGAUSS" value="N/A"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="N/A"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL ?2 DAY), ?1 + ?2)"/>
@@ -1644,6 +1762,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="N/A"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL -?2 DAY), ?1 - ?2)"/>
 	  <INFO dbtype="MYSQL" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL -?2 DAY), ?1 - ?2)"/>
+	  <INFO dbtype="TIDB" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL -?2 DAY), ?1 - ?2)"/>
 	  <INFO dbtype="OPENGAUSS" value="N/A"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="N/A"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="IF(date(?1) IS NOT NULL,DATE_ADD(?1, INTERVAL -?2 DAY), ?1 - ?2)"/>
@@ -1663,6 +1782,7 @@ END"/>
 	  <INFO dbtype="KINGBASE" value="N/A"/>
 	  <INFO dbtype="OCEANBASE_MYSQL" value="N/A"/>
 	  <INFO dbtype="MYSQL" value="N/A"/>
+	  <INFO dbtype="TIDB" value="N/A"/>
 	  <INFO dbtype="OPENGAUSS" value="N/A"/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="N/A"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="N/A"/>
@@ -1681,6 +1801,7 @@ END"/>
 		<INFO dbtype="KINGBASE" value="N/A"/>
 		<INFO dbtype="OCEANBASE_MYSQL" value="N/A"/>
 		<INFO dbtype="MYSQL" value="N/A"/>
+		<INFO dbtype="TIDB" value="N/A"/>
 		<INFO dbtype="OPENGAUSS" value="N/A"/>
 		<INFO dbtype="POLARDB_POSTGRESQL" value="N/A"/>
 		<INFO dbtype="POLARDB_MYSQL" value="N/A"/>
@@ -1700,6 +1821,7 @@ END"/>
 		<INFO dbtype="KINGBASE" value="N/A"/>
 		<INFO dbtype="OCEANBASE_MYSQL" value="N/A"/>
 		<INFO dbtype="MYSQL" value="N/A"/>
+		<INFO dbtype="TIDB" value="N/A"/>
 		<INFO dbtype="OPENGAUSS" value="N/A"/>
 		<INFO dbtype="POLARDB_POSTGRESQL" value="N/A"/>
 		<INFO dbtype="POLARDB_MYSQL" value="N/A"/>
@@ -1710,11 +1832,13 @@ END"/>
 	<FUNCTION name="isdigit" paramcount="1" value="">
       <INFO dbtype="ESPROC" value="isdigit(?1)"/>
 	  <INFO dbtype="MYSQL" value="?1 REGEXP '^[0-9]+$'"/>
+	  <INFO dbtype="TIDB" value="?1 REGEXP '^[0-9]+$'"/>
 	  <INFO dbtype="HSQL" value="regexp_matches(?1,'^[0-9]+$')"/>
 	  <INFO dbtype="ORACLE" value="REGEXP_LIKE(?1, '^[0-9]+$')"/>
 	  <INFO dbtype="DUCKDB" value="regexp_matches(?1,'^[0-9]+$')"/>
 	  <INFO dbtype="BIGQUERY" value="REGEXP_CONTAINS(?1, r'^[0-9]')"/>
 	  <INFO dbtype="POSTGRES" value="?1 ~ &#39;^[+-]{0,1}[0-9]+(\.[0-9]+){0,1}$&#39;"/>
+	  <INFO dbtype="GAUSS" value="?1 ~ &#39;^[+-]{0,1}[0-9]+(\.[0-9]+){0,1}$&#39;"/>
 	  <INFO dbtype="SNOWFLAKE" value="regexp_like(?1,'^[0-9]+$')"/>
 	  <INFO dbtype="SQLSVR" value="CASE WHEN ?1 NOT LIKE '%[^0-9]%'THEN 1 ELSE 0 END"/>
 	  <INFO dbtype="SPARKSQL" value="?1 rlike '^\\d+$'"/>
@@ -1733,11 +1857,13 @@ END"/>
 	<FUNCTION name="isalpha" paramcount="1" value="">
       <INFO dbtype="ESPROC" value="isalpha(?1)"/>
 	  <INFO dbtype="MYSQL" value="?1 REGEXP '^[a-zA-Z]+$'"/>
+	  <INFO dbtype="TIDB" value="?1 REGEXP '^[a-zA-Z]+$'"/>
 	  <INFO dbtype="HSQL" value="regexp_matches(?1,'^[A-Za-z]+$')"/>
 	  <INFO dbtype="ORACLE" value="REGEXP_LIKE(?1, '^[A-Za-z]+$')"/>
 	  <INFO dbtype="DUCKDB" value="regexp_matches(?1,'^[A-Za-z]+$')"/>
 	  <INFO dbtype="BIGQUERY" value="REGEXP_CONTAINS(?1, r'^[A-Za-z]+$')"/>
 	  <INFO dbtype="POSTGRES" value="?1 ~ '^[[:alpha:]]+$'"/>
+	  <INFO dbtype="GAUSS" value="?1 ~ '^[[:alpha:]]+$'"/>
 	  <INFO dbtype="SNOWFLAKE" value="regexp_like(?1,'^[A-Za-z]+$')"/>
 	  <INFO dbtype="SQLSVR" value="CASE WHEN ?1 NOT LIKE '%[^a-zA-Z]%'THEN 1 ELSE 0 END"/>
 	  <INFO dbtype="SPARKSQL" value="?1 rlike '^[a-zA-Z]+$'"/>
@@ -1757,9 +1883,11 @@ END"/>
       <INFO dbtype="ESPROC" value="substr(?1,?2)"/>
 	  <INFO dbtype="ORACLE" value="CASE  WHEN INSTR(?1,?2) > 0 THEN  SUBSTR(?1,INSTR(?1,?2) + LENGTH(?2))  ELSE  NULL  END"/>
 	  <INFO dbtype="MYSQL" value="SUBSTRING(?1,LOCATE(?2, ?1) + CHAR_LENGTH(?2))"/>
+	  <INFO dbtype="TIDB" value="SUBSTRING(?1,LOCATE(?2, ?1) + CHAR_LENGTH(?2))"/>
 	  <INFO dbtype="DUCKDB" value="substr(?1, position(?2 IN ?1) + length(?2))"/>
 	  <INFO dbtype="BIGQUERY" value="CASE WHEN STRPOS(?1,?2) &gt; 0 THEN SUBSTR(?1,STRPOS(?1,?2)+LENGTH(?2)) ELSE NULL END"/>
 	  <INFO dbtype="POSTGRES" value="CASE WHEN STRPOS(?1,?2) &gt; 0 THEN SUBSTR(?1,STRPOS(?1,?2)+LENGTH(?2)) ELSE NULL END"/>
+	  <INFO dbtype="GAUSS" value="CASE WHEN STRPOS(?1,?2) &gt; 0 THEN SUBSTR(?1,STRPOS(?1,?2)+LENGTH(?2)) ELSE NULL END"/>
 	  <INFO dbtype="SNOWFLAKE" value="regexp_substr(?1, '.*?' || ?2 || '(.*)', 1, 1, 'e', 1)"/>
 	  <INFO dbtype="SQLSVR" value="CASE WHEN CHARINDEX(CAST(?2 AS NVARCHAR(MAX)) COLLATE Latin1_General_100_CS_AS_SC, CAST(?1 AS NVARCHAR(MAX)) COLLATE Latin1_General_100_CS_AS_SC) > 0 THEN SUBSTRING(CAST(?1 AS NVARCHAR(MAX)), CHARINDEX(CAST(?2 AS NVARCHAR(MAX)) COLLATE Latin1_General_100_CS_AS_SC, CAST(?1 AS NVARCHAR(MAX)) COLLATE Latin1_General_100_CS_AS_SC) + LEN(CAST(?2 AS NVARCHAR(MAX))), LEN(CAST(?1 AS NVARCHAR(MAX)))) ELSE NULL END"/>
 	  <INFO dbtype="SPARKSQL" value="regexp_replace(?1, concat('^(.*?',?2,'){',1,'}'),'')"/>
@@ -1779,8 +1907,10 @@ END"/>
       <INFO dbtype="ESPROC" value="substr(?1,?2,?3)"/>
 	  <INFO dbtype="ORACLE" value="CASE  WHEN INSTR(?1,?2,1,?3) > 0 THEN   SUBSTR(?1,INSTR(?1,?2,1,?3) + LENGTH(?2))  ELSE    NULL END"/>
 	  <INFO dbtype="MYSQL" value="CASE WHEN (LENGTH(?1) - LENGTH(REPLACE(?1, ?2, ''))) / LENGTH(?2) >= ?3 THEN SUBSTRING(?1,LENGTH(SUBSTRING_INDEX(?1, ?2, 1)) + LENGTH(?2) + ?3-1) ELSE NULL END"/>
+	  <INFO dbtype="TIDB" value="CASE WHEN (LENGTH(?1) - LENGTH(REPLACE(?1, ?2, ''))) / LENGTH(?2) >= ?3 THEN SUBSTRING(?1,LENGTH(SUBSTRING_INDEX(?1, ?2, 1)) + LENGTH(?2) + ?3-1) ELSE NULL END"/>
 	  <INFO dbtype="BIGQUERY" value="CASE WHEN INSTR(?1,?2,INSTR(?1,?2)+?3-1) &gt; 0 THEN SUBSTR(?1,INSTR(?1,?2,INSTR(?1,?2)+?3-1)+LENGTH(?2)) ELSE NULL END"/>
 	  <INFO dbtype="POSTGRES" value="CASE WHEN regexp_instr(?1,?2,1,?3) &gt; 0 THEN substring(?1,regexp_instr(?1,?2,1,?3) + length(?2)) ELSE NULL END"/>
+	  <INFO dbtype="GAUSS" value="CASE WHEN regexp_instr(?1,?2,1,?3) &gt; 0 THEN substring(?1,regexp_instr(?1,?2,1,?3) + length(?2)) ELSE NULL END"/>
 	  <INFO dbtype="SNOWFLAKE" value="regexp_substr(?1, '^(?:.*?' || ?2 || '){' || ?3 || '}(.*)$', 1, 1, 'e', 1)"/>
 	  <INFO dbtype="SQLSVR" value="N/A"/>
 	  <INFO dbtype="CLICKHOUSE" value="arrayStringConcat(arraySlice(splitByString(?2, ?1),?3+1),?2)"/>
@@ -1799,10 +1929,12 @@ END"/>
       <INFO dbtype="ESPROC" value="pos@c(?1,?2)"/>
 	  <INFO dbtype="ORACLE" value="INSTR(UPPER(?1),UPPER(?2))"/>
 	  <INFO dbtype="MYSQL" value="INSTR(?1,?2)"/>
+	  <INFO dbtype="TIDB" value="INSTR(?1,?2)"/>
 	  <INFO dbtype="HSQL" value="CASE WHEN LOCATE(UPPER(?2),UPPER(?1)) > 0  THEN LOCATE(UPPER(?2),UPPER(?1)) ELSE NULL END"/>
 	  <INFO dbtype="DUCKDB" value="strpos(lower(?1),lower(?2));"/>
 	  <INFO dbtype="BIGQUERY" value="REGEXP_INSTR(?1,r?2)"/>
 	  <INFO dbtype="POSTGRES" value="POSITION(?2 IN ?1)"/>
+	  <INFO dbtype="GAUSS" value="POSITION(?2 IN ?1)"/>
 	  <INFO dbtype="SNOWFLAKE" value="position(lower(?2),lower(?1))"/>
 	   <INFO dbtype="SQLSVR" value="CHARINDEX(?2,?1)"/>
 	   <INFO dbtype="SPARKSQL" value="locate(upper(?2),upper(?1))"/>
@@ -1822,10 +1954,12 @@ END"/>
       <INFO dbtype="ESPROC" value="pos@c(?1,?2,?3)"/>
 	  <INFO dbtype="ORACLE" value="INSTR(UPPER(?1),UPPER(?2),1,?3)"/>
 	  <INFO dbtype="MYSQL" value="IF(INSTR(SUBSTRING(?1,?3),?2) > 0, INSTR(SUBSTRING(?1,?3),?2)+?3-1,null)"/>
+	  <INFO dbtype="TIDB" value="IF(INSTR(SUBSTRING(?1,?3),?2) > 0, INSTR(SUBSTRING(?1,?3),?2)+?3-1,null)"/>
 	  <INFO dbtype="HSQL" value="CASE  WHEN LOCATE(UPPER(?2),UPPER(?1),?3) > 0 THEN LOCATE(UPPER(?2),UPPER(?1), ?3) ELSE NULL END"/>
 	  <INFO dbtype="DUCKDB" value="CASE  WHEN position(lower(?2) IN lower(substr(?1,?3))) &gt; 0  THEN position(lower(?2) IN lower(substr(?1,?3))) + (?3-1)  ELSE 0 END"/>
 	  <INFO dbtype="BIGQUERY" value="REGEXP_INSTR(?1,r?2,?3)"/>
 	  <INFO dbtype="POSTGRES" value="CASE WHEN strpos(substring(?1,?3),?2) &gt; 0 THEN ?3 - 1 + strpos(substring(?1,?3),?2) ELSE 0 END"/>
+	  <INFO dbtype="GAUSS" value="CASE WHEN strpos(substring(?1,?3),?2) &gt; 0 THEN ?3 - 1 + strpos(substring(?1,?3),?2) ELSE 0 END"/>
 	  <INFO dbtype="SNOWFLAKE" value="position(lower(?2),lower(?1),?3)"/>
 	  <INFO dbtype="SQLSVR" value="CHARINDEX(?2,?1,?3)"/>
 	  <INFO dbtype="SPARKSQL" value="locate(upper(?2),upper(?1),?3)"/>
@@ -1845,10 +1979,12 @@ END"/>
        <INFO dbtype="ESPROC" value="substr@c(?1,?2)"/>
 	   <INFO dbtype="ORACLE" value="CASE  WHEN INSTR(UPPER(?1),UPPER(?2)) > 0 THEN   SUBSTR(?1,INSTR(UPPER(?1),UPPER(?2)) + LENGTH(?2))  ELSE  NULL END"/>
 	   <INFO dbtype="MYSQL" value="CASE WHEN LOCATE(?2,?1) > 0 THEN SUBSTRING(?1, LOCATE(?2, ?1) + CHAR_LENGTH(?2)) ELSE NULL END"/>
+	   <INFO dbtype="TIDB" value="CASE WHEN LOCATE(?2,?1) > 0 THEN SUBSTRING(?1, LOCATE(?2, ?1) + CHAR_LENGTH(?2)) ELSE NULL END"/>
 	   <INFO dbtype="HSQL" value="CASE   WHEN LOCATE(UPPER(?2),UPPER(?1)) > 0 THEN SUBSTR(?1,LOCATE(UPPER(?2),UPPER(?1)) + LENGTH(?2) )  ELSE NULL END"/>
 	   <INFO dbtype="DUCKDB" value="CASE  WHEN position(lower(?2) IN lower(?1)) &gt; 0  THEN substr(?1,position(lower(?2) IN lower(?1)) + length(?2))  ELSE NULL END "/>
 	   <INFO dbtype="BIGQUERY" value="IF(INSTR(LOWER(?1),LOWER(?2)) &gt; 0,SUBSTR(?1, INSTR(LOWER(?1),LOWER(?2))+LENGTH(?2)),NULL)"/>
 	  <INFO dbtype="POSTGRES" value="CASE WHEN POSITION(LOWER(?2) IN LOWER(?1)) &gt; 0 THEN SUBSTRING(?1 FROM POSITION(LOWER(?2) IN LOWER(?1)) + LENGTH(?2)) ELSE NULL END"/>
+	  <INFO dbtype="GAUSS" value="CASE WHEN POSITION(LOWER(?2) IN LOWER(?1)) &gt; 0 THEN SUBSTRING(?1 FROM POSITION(LOWER(?2) IN LOWER(?1)) + LENGTH(?2)) ELSE NULL END"/>
 	  <INFO dbtype="SNOWFLAKE" value="regexp_substr(?1, '.*?' || ?2 || '(.*)', 1, 1, 'ie', 1)"/>
 	  <INFO dbtype="SQLSVR" value="CASE WHEN CHARINDEX(?2 COLLATE Latin1_General_CI_AS, ?1 COLLATE Latin1_General_CI_AS) > 0 THEN SUBSTRING(?1, CHARINDEX(?2 COLLATE Latin1_General_CI_AS, ?1 COLLATE Latin1_General_CI_AS) + LEN(?2), LEN(?1)) ELSE NULL END"/>
 		<INFO dbtype="SPARKSQL" value="regexp_extract(?1, concat('(?i)(.*?', ?2, '){', 1, '}(.*)'), 2)"/>
@@ -1868,9 +2004,11 @@ END"/>
        <INFO dbtype="ESPROC" value="substr@c(?1,?2,?3)"/>
 	   <INFO dbtype="ORACLE" value="CASE  WHEN INSTR(UPPER(?1),UPPER(?2),1,NVL(?3,1)) > 0 THEN  SUBSTR(?1,INSTR(UPPER(?1),UPPER(?2),1,NVL(?3,1)) + LENGTH(?2))  ELSE  NULL END"/>
 	   <INFO dbtype="MYSQL" value="CASE WHEN REGEXP_INSTR(?1,?2,1,?3,0,'i') > 0 THEN SUBSTRING(?1,REGEXP_INSTR(?1,?2,1,?3,1,'i')) ELSE NULL END"/>
+	   <INFO dbtype="TIDB" value="CASE WHEN REGEXP_INSTR(?1,?2,1,?3,0,'i') > 0 THEN SUBSTRING(?1,REGEXP_INSTR(?1,?2,1,?3,1,'i')) ELSE NULL END"/>
 	   <INFO dbtype="HSQL" value="CASE  WHEN LOCATE(UPPER(?2),UPPER(?1),?3) > 0  THEN SUBSTR(?1,LOCATE(UPPER(?2),UPPER(?1),?3) + LENGTH(?2))  ELSE NULL END"/>
 	   <INFO dbtype="BIGQUERY" value="CASE WHEN REGEXP_INSTR(LOWER(?1),LOWER(?2),1,?3) &gt; 0 THEN SUBSTR(?1,REGEXP_INSTR(LOWER(?1),LOWER(?2),1,?3)+ LENGTH(?2)) ELSE NULL END"/>
 	  <INFO dbtype="POSTGRES" value="CASE WHEN regexp_instr(lower(?1), lower(?2),1,?3) &gt; 0 THEN substring(?1 FROM regexp_instr(lower(?1), lower(?2),1,?3) + length(?2)) ELSE NULL END"/>
+	  <INFO dbtype="GAUSS" value="CASE WHEN regexp_instr(lower(?1), lower(?2),1,?3) &gt; 0 THEN substring(?1 FROM regexp_instr(lower(?1), lower(?2),1,?3) + length(?2)) ELSE NULL END"/>
 	  <INFO dbtype="SNOWFLAKE" value="regexp_substr(?1, '^(?:.*?' || ?2 || '){' || ?3 || '}(.*)$', 1, 1, 'ie', 1)"/>
 	  <INFO dbtype="SQLSVR" value="N/A"/>
 	  <INFO dbtype="SPARKSQL" value="regexp_extract(?1, concat('(?i)(.*?', ?2, '){', ?3, '}(.*)'), 2)"/>
@@ -1890,11 +2028,13 @@ END"/>
     <FUNCTION name="YEARSDIFF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="FLOOR(MONTHS_BETWEEN(?2,?1)/12)"/>
       <INFO dbtype="MYSQL" value="TIMESTAMPDIFF(YEAR,?1,?2)"/>
+      <INFO dbtype="TIDB" value="TIMESTAMPDIFF(YEAR,?1,?2)"/>
       <INFO dbtype="HSQL" value="DATEDIFF('yy',?2,?1)"/>
       <INFO dbtype="ESPROC" value="interval@y(?2,?1)"/>
 	  <INFO dbtype="BIGQUERY" value="DATE_DIFF(date(?2),date(?1),YEAR)"/>
 	  <INFO dbtype="DUCKDB" value="date_diff('YEAR',?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="EXTRACT(YEAR FROM AGE(?2,?1))"/>
+	  <INFO dbtype="GAUSS" value="EXTRACT(YEAR FROM AGE(?2,?1))"/>
 	  <INFO dbtype="SNOWFLAKE" value="datediff(year,?1,?2)"/>
 	  <INFO dbtype="SQLSVR" value="DATEDIFF(year,?1,?2)"/>
 	  <INFO dbtype="CLICKHOUSE" value="dateDiff('year',?1,?2)"/>
@@ -1913,11 +2053,13 @@ END"/>
     <FUNCTION name="MONTHSDIFF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="MONTHS_BETWEEN(?2,?1)"/>
       <INFO dbtype="MYSQL" value="TIMESTAMPDIFF(MONTH,?1,?2)"/>
+      <INFO dbtype="TIDB" value="TIMESTAMPDIFF(MONTH,?1,?2)"/>
       <INFO dbtype="HSQL" value="DATEDIFF('mm',?2,?1)"/>
       <INFO dbtype="ESPROC" value="interval@m(?2,?1)"/>
 	  <INFO dbtype="BIGQUERY" value="DATE_DIFF(date(?2),date(?1),MONTH)"/>
 	  <INFO dbtype="DUCKDB" value="date_diff('MONTH',?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="(EXTRACT(YEAR FROM age(?2, ?1)) * 12 + EXTRACT(MONTH FROM age(?2, ?1)))"/>
+	  <INFO dbtype="GAUSS" value="(EXTRACT(YEAR FROM age(?2, ?1)) * 12 + EXTRACT(MONTH FROM age(?2, ?1)))"/>
 	  <INFO dbtype="SNOWFLAKE" value="datediff(month,?1,?2)"/>
 	  <INFO dbtype="SQLSVR" value="DATEDIFF(month,?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="MONTHS_BETWEEN(?2,?1)"/>
@@ -1936,11 +2078,13 @@ END"/>
     <FUNCTION name="DAYSDIFF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="(ceil(CAST(?2 AS DATE) - CAST(?1 AS DATE)))"/>
       <INFO dbtype="MYSQL" value="TIMESTAMPDIFF(DAY,?1,?2)"/>
+      <INFO dbtype="TIDB" value="TIMESTAMPDIFF(DAY,?1,?2)"/>
       <INFO dbtype="HSQL" value="DATEDIFF('dd',?2,?1)"/>
       <INFO dbtype="ESPROC" value="interval(?2,?1)"/>
 	  <INFO dbtype="BIGQUERY" value="DATE_DIFF(date(?2),date(?1),DAY)"/>
 	  <INFO dbtype="DUCKDB" value="date_diff('DAY',?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="(EXTRACT(DAY FROM (?2-?1)))"/>
+	  <INFO dbtype="GAUSS" value="(EXTRACT(DAY FROM (?2-?1)))"/>
 	  <INFO dbtype="SNOWFLAKE" value="datediff(day,?1,?2)"/>
 	  <INFO dbtype="SQLSVR" value="DATEDIFF(day,?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="DATEDIFF(?2,?1)"/>
@@ -1959,11 +2103,13 @@ END"/>
     <FUNCTION name="HOURSDIFF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="(?2-?1)*24"/>
       <INFO dbtype="MYSQL" value="TIMESTAMPDIFF(HOUR,?1,?2)"/>
+      <INFO dbtype="TIDB" value="TIMESTAMPDIFF(HOUR,?1,?2)"/>
       <INFO dbtype="HSQL" value="DATEDIFF('hh',?2,?1)"/>
       <INFO dbtype="ESPROC" value="interval@s(?2,?1)\3600"/>
 	  <INFO dbtype="BIGQUERY" value="DATE_DIFF(TIMESTAMP(?2),TIMESTAMP(?1),HOUR)"/>
 	  <INFO dbtype="DUCKDB" value="date_diff('HOUR',?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="floor(EXTRACT(EPOCH FROM (?2 - ?1)) / 3600)"/>
+	  <INFO dbtype="GAUSS" value="floor(EXTRACT(EPOCH FROM (?2 - ?1)) / 3600)"/>
 	  <INFO dbtype="SNOWFLAKE" value="datediff(hour,?1,?2)"/>
 	  <INFO dbtype="SQLSVR" value="DATEDIFF(hour,?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="TIMESTAMPDIFF(HOUR,?1,?2)"/>
@@ -1982,11 +2128,13 @@ END"/>
     <FUNCTION name="MINUTESDIFF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="(?2-?1)*24*60"/>
       <INFO dbtype="MYSQL" value="TIMESTAMPDIFF(MINUTE,?1,?2)"/>
+      <INFO dbtype="TIDB" value="TIMESTAMPDIFF(MINUTE,?1,?2)"/>
       <INFO dbtype="HSQL" value="DATEDIFF('mi',?2,?1)"/>
       <INFO dbtype="ESPROC" value="interval@s(?2,?1)\60"/>
 	  <INFO dbtype="BIGQUERY" value="DATE_DIFF(TIMESTAMP(?2),TIMESTAMP(?1),MINUTE)"/>
 	  <INFO dbtype="DUCKDB" value="date_diff('MINUTE',?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="floor(EXTRACT(EPOCH FROM (?2 - ?1)) / 60)"/>
+	  <INFO dbtype="GAUSS" value="floor(EXTRACT(EPOCH FROM (?2 - ?1)) / 60)"/>
 	  <INFO dbtype="SNOWFLAKE" value="datediff(minute,?1,?2)"/>
 	  <INFO dbtype="SQLSVR" value="DATEDIFF(minute,?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="TIMESTAMPDIFF(MINUTE,?1,?2)"/>
@@ -2005,11 +2153,13 @@ END"/>
     <FUNCTION name="SECONDSDIFF" paramcount="2" value="">
       <INFO dbtype="ORACLE" value="(?2-?1)*24*60*60"/>
       <INFO dbtype="MYSQL" value="TIMESTAMPDIFF(SECOND,?1,?2)"/>
+      <INFO dbtype="TIDB" value="TIMESTAMPDIFF(SECOND,?1,?2)"/>
       <INFO dbtype="HSQL" value="DATEDIFF('ss',?2,?1)"/>
       <INFO dbtype="ESPROC" value="interval@s(?2,?1)"/>
 	  <INFO dbtype="BIGQUERY" value="DATE_DIFF(TIMESTAMP(?2),TIMESTAMP(?1),SECOND)"/>
 	  <INFO dbtype="DUCKDB" value="date_diff('SECOND',?1,?2)"/>
 	  <INFO dbtype="POSTGRES" value="floor(EXTRACT(EPOCH FROM (?2 - ?1)))"/>
+	  <INFO dbtype="GAUSS" value="floor(EXTRACT(EPOCH FROM (?2 - ?1)))"/>
 	  <INFO dbtype="SNOWFLAKE" value="datediff(second,?1,?2)"/>
 	  <INFO dbtype="SQLSVR" value="DATEDIFF(second,?1,?2)"/>
 	  <INFO dbtype="SPARKSQL" value="TIMESTAMPDIFF(SECOND,?1,?2)"/>
@@ -2028,11 +2178,13 @@ END"/>
       <FUNCTION name="TRUNCHOUR" paramcount="1" value="">
         <INFO dbtype="ORACLE" value="TRUNC(?1,'HH24')"/>
 		<INFO dbtype="MYSQL" value="DATE_FORMAT(?1,'%Y-%m-%d %H:00:00')"/>
+		<INFO dbtype="TIDB" value="DATE_FORMAT(?1,'%Y-%m-%d %H:00:00')"/>
 		<INFO dbtype="HSQL" value="TRUNC(?1,'HH')"/>
 		<INFO dbtype="ESPROC" value="datetime@h(?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATETIME_TRUNC(?1,HOUR)"/>
 		<INFO dbtype="DUCKDB" value="date_trunc('hour',?1)"/>
 		<INFO dbtype="POSTGRES" value="date_trunc('hour',?1)"/>
+		<INFO dbtype="GAUSS" value="date_trunc('hour',?1)"/>
 		<INFO dbtype="SNOWFLAKE" value="date_trunc('hour',?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(HOUR, ?1)"/>
 		<INFO dbtype="SPARKSQL" value="date_trunc('hour',?1)"/>
@@ -2051,11 +2203,13 @@ END"/>
       <FUNCTION name="TRUNCMINUTE" paramcount="1" value="">
         <INFO dbtype="ORACLE" value="TRUNC(?1,'MI')"/>
 		<INFO dbtype="MYSQL" value="DATE_FORMAT(?1,'%Y-%m-%d %H:%i:00')"/>
+		<INFO dbtype="TIDB" value="DATE_FORMAT(?1,'%Y-%m-%d %H:%i:00')"/>
 		<INFO dbtype="HSQL" value="TRUNC(?1,'MI')"/>
 		<INFO dbtype="ESPROC" value="datetime@m(?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATETIME_TRUNC(?1,MINUTE)"/>
 		<INFO dbtype="DUCKDB" value="date_trunc('minute',?1)"/>
 		<INFO dbtype="POSTGRES" value="date_trunc('minute', ?1)"/>
+		<INFO dbtype="GAUSS" value="date_trunc('minute', ?1)"/>
 		<INFO dbtype="SNOWFLAKE" value="date_trunc('minute',?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(MINUTE, ?1)"/>
 		<INFO dbtype="SPARKSQL" value="date_trunc('minute',?1)"/>
@@ -2074,11 +2228,13 @@ END"/>
       <FUNCTION name="TRUNCSECOND" paramcount="1" value="">
         <INFO dbtype="ORACLE" value="CAST(?1 AS DATE)"/>
 		<INFO dbtype="MYSQL" value="CAST(?1 AS DATETIME)"/>
+		<INFO dbtype="TIDB" value="CAST(?1 AS DATETIME)"/>
 		<INFO dbtype="HSQL" value="CAST(?1 AS TIMESTAMP(0))"/>
 		<INFO dbtype="ESPROC" value="datetime@s(?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATETIME_TRUNC(?1,SECOND)"/>
 		<INFO dbtype="DUCKDB" value="date_trunc('second',?1)"/>
 		<INFO dbtype="POSTGRES" value="date_trunc('second', ?1)"/>
+		<INFO dbtype="GAUSS" value="date_trunc('second', ?1)"/>
 		<INFO dbtype="SNOWFLAKE" value="date_trunc('second',?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(SECOND, ?1)"/>
 		<INFO dbtype="SPARKSQL" value="date_trunc('second',?1)"/>
@@ -2100,7 +2256,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',1-DAYOFMONTH(?1),?1)"/>	
 		<INFO dbtype="DUCKDB" value="date_trunc('month',?1)"/>
 		<INFO dbtype="MYSQL" value="DATE_FORMAT(?1, '%Y-%m-01')"/>
+		<INFO dbtype="TIDB" value="DATE_FORMAT(?1, '%Y-%m-01')"/>
 		<INFO dbtype="POSTGRES" value="DATE_TRUNC('month', ?1)"/>
+		<INFO dbtype="GAUSS" value="DATE_TRUNC('month', ?1)"/>
 		<INFO dbtype="SNOWFLAKE" value="date_trunc('month',?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(MONTH,?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATE_TRUNC(?1, MONTH)"/>
@@ -2123,7 +2281,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',-1,DATEADD('MONTH',1,DATEADD('DAY', 1 - DAYOFMONTH(?1), ?1)))"/>	
 		<INFO dbtype="DUCKDB" value="last_day(?1)"/>
 		<INFO dbtype="MYSQL" value="LAST_DAY(?1)"/>
+		<INFO dbtype="TIDB" value="LAST_DAY(?1)"/>
 		<INFO dbtype="POSTGRES" value="(DATE_TRUNC('month', ?1) + INTERVAL '1 month' - INTERVAL '1 day')"/>
+		<INFO dbtype="GAUSS" value="(DATE_TRUNC('month', ?1) + INTERVAL '1 month' - INTERVAL '1 day')"/>
 		<INFO dbtype="SNOWFLAKE" value="last_day(?1,'month')"/>	
 		<INFO dbtype="SQLSVR" value="EOMONTH(?1)"/>
 		<INFO dbtype="BIGQUERY" value="LAST_DAY(?1)"/>
@@ -2146,7 +2306,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',-MOD(DAYOFWEEK(?1)+5,7),?1)"/>	
 		<INFO dbtype="DUCKDB" value="date_trunc('week',?1)"/>
 		<INFO dbtype="MYSQL" value="DATE_SUB(?1, INTERVAL WEEKDAY(?1) DAY)"/>
+		<INFO dbtype="TIDB" value="DATE_SUB(?1, INTERVAL WEEKDAY(?1) DAY)"/>
 		<INFO dbtype="POSTGRES" value="date_trunc('week', ?1)"/>
+		<INFO dbtype="GAUSS" value="date_trunc('week', ?1)"/>
 		<INFO dbtype="SNOWFLAKE" value="dateadd(day, 1 - dayofweekiso(?1),?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(ISO_WEEK, ?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATE_TRUNC(?1, WEEK)"/>
@@ -2169,7 +2331,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',6-MOD(DAYOFWEEK(?1)+5,7),?1)"/>	
 		<INFO dbtype="DUCKDB" value="(date_trunc('week',?1) + INTERVAL '6' DAY)"/>
 		<INFO dbtype="MYSQL" value="DATE_ADD(?1, INTERVAL (6 - WEEKDAY(?1)) DAY)"/>
+		<INFO dbtype="TIDB" value="DATE_ADD(?1, INTERVAL (6 - WEEKDAY(?1)) DAY)"/>
 		<INFO dbtype="POSTGRES" value="(date_trunc('week',?1) + INTERVAL '6 days')"/>
+		<INFO dbtype="GAUSS" value="(date_trunc('week',?1) + INTERVAL '6 days')"/>
 		<INFO dbtype="SNOWFLAKE" value="dateadd(day, 7 - dayofweekiso(?1),?1)"/>
 		<INFO dbtype="SQLSVR" value="DATEADD(DAY, 6, DATETRUNC(ISO_WEEK, ?1))"/>
 		<INFO dbtype="BIGQUERY" value="DATE_ADD(DATE_TRUNC(?1, WEEK(MONDAY)), INTERVAL 6 DAY)"/>
@@ -2192,7 +2356,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('MONTH',-MOD(MONTH(?1)-1, 3),DATEADD('DAY',1-DAYOFMONTH(?1),?1))"/>	
 		<INFO dbtype="DUCKDB" value="date_trunc('quarter',?1)"/>
 		<INFO dbtype="MYSQL" value="DATE_ADD(MAKEDATE(YEAR(?), 1), INTERVAL (QUARTER(?) - 1) * 3 MONTH)"/>
+		<INFO dbtype="TIDB" value="DATE_ADD(MAKEDATE(YEAR(?), 1), INTERVAL (QUARTER(?) - 1) * 3 MONTH)"/>
 		<INFO dbtype="POSTGRES" value="date_trunc('quarter', ?1)"/>
+		<INFO dbtype="GAUSS" value="date_trunc('quarter', ?1)"/>
 		<INFO dbtype="SNOWFLAKE" value="date_trunc('quarter',?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(QUARTER, ?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATE_TRUNC(?1, QUARTER)"/>
@@ -2215,7 +2381,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',-1,DATEADD('MONTH', 3,DATEADD('MONTH',-MOD(MONTH(?1)-1,3),DATEADD('DAY',1- DAYOFMONTH(?1), ?1))))"/>	
 		<INFO dbtype="DUCKDB" value="(date_trunc('quarter',?1) + INTERVAL '3' MONTH - INTERVAL '1' DAY)"/>
 		<INFO dbtype="MYSQL" value="LAST_DAY(MAKEDATE(YEAR(?1), 1) + INTERVAL (QUARTER(?1) * 3 - 1) MONTH)"/>
+		<INFO dbtype="TIDB" value="LAST_DAY(MAKEDATE(YEAR(?1), 1) + INTERVAL (QUARTER(?1) * 3 - 1) MONTH)"/>
 		<INFO dbtype="POSTGRES" value="(DATE_TRUNC('quarter', ?1) + INTERVAL '3 months' - INTERVAL '1 day')"/>
+		<INFO dbtype="GAUSS" value="(DATE_TRUNC('quarter', ?1) + INTERVAL '3 months' - INTERVAL '1 day')"/>
 		<INFO dbtype="SNOWFLAKE" value="last_day(?1,'quarter')"/>
 		<INFO dbtype="SQLSVR" value="DATEADD(DAY, -1, DATETRUNC(QUARTER, DATEADD(QUARTER, 1, ?1)))"/>
 		<INFO dbtype="BIGQUERY" value="LAST_DAY(?1, QUARTER)"/>
@@ -2238,7 +2406,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',1-DAYOFYEAR(?1),?1)"/>	
 		<INFO dbtype="DUCKDB" value="date_trunc('year',?1)"/>
 		<INFO dbtype="MYSQL" value="DATE_FORMAT(?1,'%Y-01-01')"/>
+		<INFO dbtype="TIDB" value="DATE_FORMAT(?1,'%Y-01-01')"/>
 		<INFO dbtype="POSTGRES" value="(?1 - (EXTRACT(DOY FROM ?1) - 1) * INTERVAL '1' DAY) "/>
+		<INFO dbtype="GAUSS" value="(?1 - (EXTRACT(DOY FROM ?1) - 1) * INTERVAL '1' DAY) "/>
 		<INFO dbtype="SNOWFLAKE" value="date_trunc('year',?1)"/>
 		<INFO dbtype="SQLSVR" value="DATETRUNC(YEAR, ?1)"/>
 		<INFO dbtype="BIGQUERY" value="DATE_TRUNC(?1, YEAR)"/>
@@ -2261,7 +2431,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEADD('DAY',-1,DATEADD('YEAR',1, DATEADD('DAY',1-DAYOFYEAR(?1),?1)))"/>	
 		<INFO dbtype="DUCKDB" value="(date_trunc('year',?1) + INTERVAL '1' YEAR - INTERVAL '1' DAY)"/>
 		<INFO dbtype="MYSQL" value="DATE_FORMAT(?1,'%Y-12-31')"/>
+		<INFO dbtype="TIDB" value="DATE_FORMAT(?1,'%Y-12-31')"/>
 		<INFO dbtype="POSTGRES" value="((?1 - (EXTRACT(DOY FROM ?1) - 1) * INTERVAL '1' DAY) + INTERVAL '1' YEAR - INTERVAL '1' DAY)"/>
+		<INFO dbtype="GAUSS" value="((?1 - (EXTRACT(DOY FROM ?1) - 1) * INTERVAL '1' DAY) + INTERVAL '1' YEAR - INTERVAL '1' DAY)"/>
 		<INFO dbtype="SNOWFLAKE" value="last_day(?1,'year')"/>
 		<INFO dbtype="SQLSVR" value="DATEADD(DAY, -1, DATETRUNC(YEAR, DATEADD(YEAR, 1, ?1)))"/>
 		<INFO dbtype="BIGQUERY" value=" LAST_DAY(?1, YEAR)"/>
@@ -2284,7 +2456,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEDIFF('DAY',DATEADD('DAY',1-DAYOFMONTH(?1),?1),DATEADD('MONTH',1,DATEADD('DAY',1-DAYOFMONTH(?1),?1)))"/>	
 		<INFO dbtype="DUCKDB" value="(date_diff('day',date_trunc('month', ?1)::DATE,last_day(?1))+1)"/>
 		<INFO dbtype="MYSQL" value="day(last_day(DATE_FORMAT(?1,'%Y-%m-%d')))"/>
+		<INFO dbtype="TIDB" value="day(last_day(DATE_FORMAT(?1,'%Y-%m-%d')))"/>
 		<INFO dbtype="POSTGRES" value="EXTRACT(DAY FROM DATE_TRUNC('month', ?1) + INTERVAL '1 month' - INTERVAL '1 day')"/>
+		<INFO dbtype="GAUSS" value="EXTRACT(DAY FROM DATE_TRUNC('month', ?1) + INTERVAL '1 month' - INTERVAL '1 day')"/>
 		<INFO dbtype="SNOWFLAKE" value="day(last_day(?1,'month'))"/>
 		<INFO dbtype="SQLSVR" value="DAY(EOMONTH(?1))"/>
 		<INFO dbtype="BIGQUERY" value="EXTRACT(DAY FROM LAST_DAY(?1))"/>
@@ -2307,7 +2481,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEDIFF('DAY',DATEADD('MONTH',-MOD(MONTH(?1)-1,3),DATEADD('DAY',1-DAYOFMONTH(?1),?1)),DATEADD('MONTH',3,DATEADD('MONTH',-MOD(MONTH(?1)-1,3),DATEADD('DAY',1-DAYOFMONTH(?1),?1))))"/>
 		<INFO dbtype="DUCKDB" value="(date_diff('day',date_trunc('quarter', ?1)::DATE,(date_trunc('quarter',?1)+INTERVAL '3' MONTH - INTERVAL '1' DAY)::DATE)+1)"/>
 		<INFO dbtype="MYSQL" value="(DATEDIFF(MAKEDATE(YEAR (?1), 1 ) + INTERVAL QUARTER (?1) * 3 MONTH - INTERVAL 1 DAY,MAKEDATE(YEAR (?1), 1 ) + INTERVAL (QUARTER (?1) - 1 ) * 3 MONTH) + 1)"/>
+		<INFO dbtype="TIDB" value="(DATEDIFF(MAKEDATE(YEAR (?1), 1 ) + INTERVAL QUARTER (?1) * 3 MONTH - INTERVAL 1 DAY,MAKEDATE(YEAR (?1), 1 ) + INTERVAL (QUARTER (?1) - 1 ) * 3 MONTH) + 1)"/>
 		<INFO dbtype="POSTGRES" value="(CAST((date_trunc('quarter', ?1) + INTERVAL '3 months' - INTERVAL '1 day' ) AS DATE ) - CAST (date_trunc('quarter', ?1) AS DATE ) + 1)"/>
+		<INFO dbtype="GAUSS" value="(CAST((date_trunc('quarter', ?1) + INTERVAL '3 months' - INTERVAL '1 day' ) AS DATE ) - CAST (date_trunc('quarter', ?1) AS DATE ) + 1)"/>
 		<INFO dbtype="SNOWFLAKE" value="datediff(day,date_trunc('quarter',?1),dateadd(day,1,last_day(?1,'quarter')))"/>
 		<INFO dbtype="SQLSVR" value="DATEDIFF(DAY, DATETRUNC(QUARTER, ?1), DATETRUNC(QUARTER, DATEADD(QUARTER, 1, ?1)))"/>
 		<INFO dbtype="BIGQUERY" value="(DATE_DIFF(DATE_SUB(DATE_TRUNC(DATE_ADD(?1, INTERVAL 1 QUARTER), QUARTER), INTERVAL 1 DAY),DATE_TRUNC(?1, QUARTER),DAY) + 1)"/>
@@ -2330,7 +2506,9 @@ END"/>
 		<INFO dbtype="HSQL" value="DATEDIFF('DAY',DATEADD('DAY',1-DAYOFYEAR(?1),?1),DATEADD('YEAR', 1,DATEADD('DAY',1-DAYOFYEAR(?1),?1)))"/>	
 		<INFO dbtype="DUCKDB" value="(date_diff('day',date_trunc('year',?1)::DATE,(date_trunc('year',?1)+INTERVAL '1' YEAR - INTERVAL '1' DAY)::DATE)+1)"/>
 		<INFO dbtype="MYSQL" value="DAYOFYEAR(CONCAT(YEAR(?1), '-12-31'))"/>
+		<INFO dbtype="TIDB" value="DAYOFYEAR(CONCAT(YEAR(?1), '-12-31'))"/>
 		<INFO dbtype="POSTGRES" value="EXTRACT(DOY FROM DATE_TRUNC( 'year', ?1) + INTERVAL '1 year' - INTERVAL '1 day' )"/>
+		<INFO dbtype="GAUSS" value="EXTRACT(DOY FROM DATE_TRUNC( 'year', ?1) + INTERVAL '1 year' - INTERVAL '1 day' )"/>
 		<INFO dbtype="SNOWFLAKE" value="datediff(day,date_trunc('year',?1),dateadd(day,1,last_day(?1,'year')))"/>
 		<INFO dbtype="SQLSVR" value="DATEDIFF(DAY, DATETRUNC(YEAR, ?1), DATETRUNC(YEAR, DATEADD(YEAR, 1, ?1)))"/>
 		<INFO dbtype="BIGQUERY" value="EXTRACT(DAYOFYEAR FROM DATE(EXTRACT(YEAR FROM ?1), 12, 31))"/>
@@ -2353,7 +2531,9 @@ END"/>
 		<INFO dbtype="ESPROC" value="string(?1)"/>
 		<INFO dbtype="DUCKDB" value="CAST(?1 AS VARCHAR)"/>
 		<INFO dbtype="MYSQL" value="CAST(? AS CHAR)"/>
+		<INFO dbtype="TIDB" value="CAST(? AS CHAR)"/>
 		<INFO dbtype="POSTGRES" value="CAST(? AS TEXT)"/>
+		<INFO dbtype="GAUSS" value="CAST(? AS TEXT)"/>
 		<INFO dbtype="BIGQUERY" value="CAST(? AS STRING)"/>
 		<INFO dbtype="SNOWFLAKE" value="to_varchar(?1)"/>
 		<INFO dbtype="SQLSVR" value="CAST(?1  AS VARCHAR(30))"/>
@@ -2404,7 +2584,38 @@ END"/>
         )
     ELSE CAST(?1 AS CHAR)
 END "/>
+		<INFO dbtype="TIDB" value=" CASE
+    WHEN ?2 = 'yyyyMMdd'
+        THEN DATE_FORMAT(?1, '%Y%m%d')
+    WHEN ?2 = 'yyyy-MM-dd'
+        THEN DATE_FORMAT(?1, '%Y-%m-%d')
+    WHEN ?2 = 'yyyy/MM/dd'
+        THEN DATE_FORMAT(?1, '%Y/%m/%d')
+    WHEN ?2 = 'yyyy-MM-dd HH:mm:ss'
+        THEN DATE_FORMAT(?1, '%Y-%m-%d %H:%i:%s')
+    WHEN ?2 = 'YYYY-MM-DD HH24:MI:SS'
+        THEN DATE_FORMAT(?1, '%Y-%m-%d %H:%i:%s')
+    WHEN ?2 REGEXP '^[90,]+([.][90]+)?$'
+        THEN IF(
+            INSTR(?2, ',') > 0,
+            FORMAT(
+                ?1,
+                IF(INSTR(?2, '.') > 0,
+                    LENGTH(SUBSTRING_INDEX(?2, '.', -1)), 0)
+            ),
+            REPLACE(
+                FORMAT(
+                    ?1,
+                    IF(INSTR(?2, '.') > 0,
+                        LENGTH(SUBSTRING_INDEX(?2, '.', -1)), 0)
+                ),
+                ',', ''
+            )
+        )
+    ELSE CAST(?1 AS CHAR)
+END "/>
 		<INFO dbtype="POSTGRES" value="TO_CHAR(?1,?2)"/>
+		<INFO dbtype="GAUSS" value="TO_CHAR(?1,?2)"/>
 		<INFO dbtype="BIGQUERY" value="N/A"/>
 		<INFO dbtype="SNOWFLAKE" value="to_varchar(?1,?2)"/>
 		<INFO dbtype="SQLSVR" value="FORMAT(?1,?2)"/>
@@ -2449,7 +2660,9 @@ END "/>
 		<INFO dbtype="SNOWFLAKE" value="string(?1,?2,?3)"/>
 		<INFO dbtype="DUCKDB" value="N/A"/>
 		<INFO dbtype="MYSQL" value="N/A"/>
+		<INFO dbtype="TIDB" value="N/A"/>
 		<INFO dbtype="POSTGRES" value="N/A"/>
+		<INFO dbtype="GAUSS" value="N/A"/>
 		<INFO dbtype="BIGQUERY" value="N/A"/>
 		<INFO dbtype="CLICKHOUSE" value="N/A"/>
 		<INFO dbtype="HIVE" value="N/A"/>
@@ -2466,7 +2679,9 @@ END "/>
 	 <FUNCTION name="PI" paramcount="0" value="">
         <INFO dbtype="ORACLE" value="ACOS(-1)"/>
 		<INFO dbtype="MYSQL" value="pi()"/>
+		<INFO dbtype="TIDB" value="pi()"/>
 		<INFO dbtype="POSTGRES" value="pi()"/>
+		<INFO dbtype="GAUSS" value="pi()"/>
 		<INFO dbtype="ESPROC" value="pi()"/> 
 		<INFO dbtype="HSQL" value="pi()"/>
 		<INFO dbtype="DUCKDB" value="pi()"/>
@@ -2482,9 +2697,11 @@ END "/>
 	 <FUNCTION name="CHN" paramcount="1" value="">
         <INFO dbtype="ORACLE" value="TRANSLATE(TO_CHAR(?1),'0123456789-.','零一二三四五六七八九负点')"/>
 		<INFO dbtype="MYSQL" value="replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(?1,'0','零'),'1','一'),'2','二'),'3','三'),'4','四'),'5','五'),'6','六'),'7','七'),'8','八'),'9','九')"/>
+		<INFO dbtype="TIDB" value="replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(?1,'0','零'),'1','一'),'2','二'),'3','三'),'4','四'),'5','五'),'6','六'),'7','七'),'8','八'),'9','九')"/>
 		<INFO dbtype="HSQL" value="TRANSLATE(CAST(?1 AS VARCHAR(100)),'0123456789-.','零一二三四五六七八九负点')"/>
 		<INFO dbtype="DUCKDB" value="TRANSLATE(CAST(?1 AS VARCHAR),'0123456789-.','零一二三四五六七八九负点')"/>
 		<INFO dbtype="POSTGRES" value="N/A"/>
+		<INFO dbtype="GAUSS" value="N/A"/>
 		<INFO dbtype="ESPROC" value="chn(?1)"/>
 		<INFO dbtype="HIVE" value="N/A"/>
 		<INFO dbtype="DAMENG" value="N/A"/>
@@ -2510,6 +2727,7 @@ END "/>
 	  <INFO dbtype="HSQL" value="group_concat(?1 SEPARATOR ?2)"/>
 	  <INFO dbtype="SPARKSQL" value="group_concat(?1,?2)"/>
 	  <INFO dbtype="MYSQL" value="GROUP_CONCAT(?1 SEPARATOR ?2)"/>
+	  <INFO dbtype="TIDB" value="GROUP_CONCAT(?1 SEPARATOR ?2)"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="GROUP_CONCAT(?1 SEPARATOR ?2)"/>
 	  <INFO dbtype="ARGODB" value="GROUP_CONCAT(?1,?2)"/>
 	</FUNCTION>
@@ -2524,6 +2742,7 @@ END "/>
 	  <INFO dbtype="HSQL" value="group_concat(?1 SEPARATOR '')"/>
 	  <INFO dbtype="SPARKSQL" value="group_concat(?1,'')"/>
 	  <INFO dbtype="MYSQL" value="group_concat(?1,'')"/>
+	  <INFO dbtype="TIDB" value="group_concat(?1,'')"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="group_concat(?1,'')"/>
 	  <INFO dbtype="ARGODB" value="GROUP_CONCAT(?1,'')"/>
 	</FUNCTION>
@@ -2538,8 +2757,10 @@ END "/>
 	  <INFO dbtype="POLARDB_POSTGRESQL" value="split_part(?1,?2,?3)"/>
 	  <INFO dbtype="SPARKSQL" value="split_part(?1,?2,?3)"/>
 	  <INFO dbtype="MYSQL" value="SUBSTRING_INDEX(SUBSTRING_INDEX(?1,?2,?3),?2,-1)"/>
+	  <INFO dbtype="TIDB" value="SUBSTRING_INDEX(SUBSTRING_INDEX(?1,?2,?3),?2,-1)"/>
 	  <INFO dbtype="HSQL" value="(REGEXP_SUBSTRING_ARRAY(?1,'[^'||?2||']+'))[?3]"/>
 	  <INFO dbtype="PostgreSQL" value="SPLIT_PART(?1,?2,?3)"/>
+	  <INFO dbtype="GAUSS" value="SPLIT_PART(?1,?2,?3)"/>
 	  <INFO dbtype="HIVE" value="SPLIT(?1,?2)[?3-1]"/>
 	  <INFO dbtype="POLARDB_MYSQL" value="SUBSTRING_INDEX(SUBSTRING_INDEX(?1,?2,?3),?2,-1)"/>
 	  <INFO dbtype="OCEANBASE_ORACLE" value="REGEXP_SUBSTR(?1,'[^'||?2||']+',1,?3)"/>
@@ -2554,7 +2775,9 @@ END "/>
    <FUNCTION name="TIMESTAMP">
     	<INFO dbtype="ORACLE" script='"TO_TIMESTAMP(" + [?(1), replace(?(2),["HH","mm"], ["HH24","MI"])].concat@c() +")"'/>
 		<INFO dbtype="POSTGRES" script='"TO_TIMESTAMP(" + [?(1), replace(?(2),["HH","mm"], ["HH24","MI"])].concat@c() +")"'/>
+		<INFO dbtype="GAUSS" script='"TO_TIMESTAMP(" + [?(1), replace(?(2),["HH","mm"], ["HH24","MI"])].concat@c() +")"'/>
 		<INFO dbtype="MYSQL" script='"STR_TO_DATE(" + [?(1), replace(?(2),["HH","mm","ss","yyyy","MM","dd","YYYY","DD"], ["%H","%i","%s","%Y","%m","%d","%Y","%d"])].concat@c() +")"'/>
+		<INFO dbtype="TIDB" script='"STR_TO_DATE(" + [?(1), replace(?(2),["HH","mm","ss","yyyy","MM","dd","YYYY","DD"], ["%H","%i","%s","%Y","%m","%d","%Y","%d"])].concat@c() +")"'/>
 		<INFO dbtype="SNOWFLAKE" script='"TO_TIMESTAMP(" + [?(1), replace(?(2),["HH","mm"], ["HH24","MI"])].concat@c() +")"'/>
 		<INFO dbtype="BIGQUERY" script='"PARSE_TIMESTAMP(" + [replace(?(2),["HH","mm","ss","yyyy","MM","dd","YYYY","DD"], ["%H","%M","%S","%Y","%m","%d","%Y","%d"]),?(1)].concat@c() +")"'/>
 		<INFO dbtype="DUCKDB" script='"STRPTIME(" + [?(1), replace(?(2),["HH","mm","ss","yyyy","MM","dd","YYYY","DD"], ["%H","%M","%S","%Y","%m","%d","%Y","%d"])].concat@c() +")"'/>
@@ -2573,7 +2796,9 @@ END "/>
 	  <FUNCTION name="TIME">
     	<INFO dbtype="ORACLE" script='"TO_CHAR(TO_TIMESTAMP(" + [?(1), replace(?(2), ["HH","mm"], ["HH24","MI"])].concat@c()+"),"+ replace(?(2), ["HH","mm"], ["HH24","MI"])+")"'/>
 		<INFO dbtype="POSTGRES" script='"TO_CHAR(TO_TIMESTAMP(" + [?(1), replace(?(2), ["HH","mm"], ["HH24","MI"])].concat@c()+"),"+ replace(?(2), ["HH","mm"], ["HH24","MI"])+")"'/>
+		<INFO dbtype="GAUSS" script='"TO_CHAR(TO_TIMESTAMP(" + [?(1), replace(?(2), ["HH","mm"], ["HH24","MI"])].concat@c()+"),"+ replace(?(2), ["HH","mm"], ["HH24","MI"])+")"'/>
 		<INFO dbtype="MYSQL" script='"STR_TO_DATE(" + [?(1), replace(?(2),["HH","mm","ss"], ["%H","%i","%s"])].concat@c() +")"'/>
+		<INFO dbtype="TIDB" script='"STR_TO_DATE(" + [?(1), replace(?(2),["HH","mm","ss"], ["%H","%i","%s"])].concat@c() +")"'/>
 		<INFO dbtype="SNOWFLAKE" script='"TO_TIME(" + [?(1), replace(?(2),["HH","mm"], ["HH24","MI"])].concat@c() +")"'/>
 		<INFO dbtype="BIGQUERY" script='"PARSE_TIME(" + [ replace(?(2),["HH","mm","ss"], ["%H","%M","%S"]),?(1)].concat@c() +")"'/>
 		<INFO dbtype="DUCKDB" script='"CAST(strptime(" + [?(1), replace(?(2),["HH","mm","ss"], ["%H","%M","%S"])].concat@c() +") AS TIME)"'/>
@@ -2590,6 +2815,7 @@ END "/>
 	</FUNCTION>
 	<FUNCTION name="DATE">
     	<INFO dbtype="MYSQL" script='"STR_TO_DATE(" + [?(1), replace(?(2),["yyyy","MM","dd","YYYY","DD"], ["%Y","%m","%d","%Y","%d"])].concat@c() +")"'/>
+    	<INFO dbtype="TIDB" script='"STR_TO_DATE(" + [?(1), replace(?(2),["yyyy","MM","dd","YYYY","DD"], ["%Y","%m","%d","%Y","%d"])].concat@c() +")"'/>
 		<INFO dbtype="DUCKDB" script='"CAST(strptime(" + [?(1), replace(?(2),["yyyy","MM","dd","YYYY","DD"], ["%Y","%m","%d","%Y","%d"])].concat@c() +") AS DATE)"'/>
 		<INFO dbtype="BIGQUERY" script='"PARSE_DATE(" + [replace(?(2),["yyyy","MM","dd","YYYY","DD"], ["%Y","%m","%d","%Y","%d"]),?(1)].concat@c() +")"'/>
 		<INFO dbtype="SQLSVR" script="&quot;CONVERT(DATE, &quot; + ?(1) + &quot;, CASE &quot; + ?(2) + &quot; WHEN &apos;yyyy-MM-dd&apos; THEN 23 WHEN &apos;MM/dd/yyyy&apos; THEN 101 WHEN &apos;dd/MM/yyyy&apos; THEN 103 WHEN &apos;yyyyMMdd&apos; THEN 112 WHEN &apos;yyyy/MM/dd&apos; THEN 111 WHEN &apos;MM/dd/yy&apos; THEN 1 WHEN &apos;dd/MM/yy&apos; THEN 3 ELSE 0 END)&quot;"/>
@@ -2622,8 +2848,10 @@ END "/>
 		<INFO dbtype="DB2" script=' ?.(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;) '/>
 		<INFO dbtype="TERADATA" script=' ?.(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;) '/>
 		<INFO dbtype="MYSQL" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
+		<INFO dbtype="TIDB" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
 		<INFO dbtype="SQLSVR" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
 		<INFO dbtype="POSTGRES" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
+		<INFO dbtype="GAUSS" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
 		<INFO dbtype="HSQL" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
 		<INFO dbtype="BIGQUERY" script=' ?.(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;) '/>
 		<INFO dbtype="DUCKDB" script=' "concat_ws(&apos;&apos;,"+ ?.concat@c()+")"'/>
@@ -2642,7 +2870,9 @@ END "/>
 	<FUNCTION  name="concat_ws">
     	<INFO dbtype="ESPROC" script=' mid(?.concat(?(1)),len(?(1))+2 ) '/>
 		<INFO dbtype="POSTGRES" script=' "concat_ws("+?.concat@c() +")"'/>
+		<INFO dbtype="GAUSS" script=' "concat_ws("+?.concat@c() +")"'/>
 		<INFO dbtype="MYSQL" script=' "concat_ws("+?.concat@c() +")"'/>
+		<INFO dbtype="TIDB" script=' "concat_ws("+?.concat@c() +")"'/>
 		<INFO dbtype="ORACLE" script=' ?(to(2,?.len())).(&quot;COALESCE(NULLIF(&quot; + ~ + &quot;,&apos;&apos;),&apos;&apos;)&quot; ).concat(&quot;||&quot;+?(1)+&quot;||&quot;)'/>
 		<INFO dbtype="SNOWFLAKE" script=' "concat_ws("+?.concat@c() +")"'/>
 		<INFO dbtype="SQLSVR" script=' "concat_ws("+?.concat@c() +")"'/>
@@ -2668,7 +2898,9 @@ END "/>
 		<INFO dbtype="SQLSVR" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
 		<INFO dbtype="DB2" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
 		<INFO dbtype="MYSQL" script='"CASE "/?.m(1)/" "/?.m(2:-2).(if(#%2==1,"WHEN "/~,"THEN "/~)).concat(" ")/"ELSE "/?.m(-1)/" END"'/>
+		<INFO dbtype="TIDB" script='"CASE "/?.m(1)/" "/?.m(2:-2).(if(#%2==1,"WHEN "/~,"THEN "/~)).concat(" ")/"ELSE "/?.m(-1)/" END"'/>
 		<INFO dbtype="POSTGRES" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
+		<INFO dbtype="GAUSS" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
 		<INFO dbtype="IMPALA" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
 		<INFO dbtype="HSQL" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
 		<INFO dbtype="BIGQUERY" script='"case "/if(?.len()%2==0,?.(if(#%2==1,"when "/~,"then "/~)).concat(" "),?.m(1:-2).(if(#%2==1,"when "/~,"then "/~)).concat(" ")/" else "/?.m(-1))/" end"'/>
@@ -2695,8 +2927,10 @@ END "/>
 		<INFO dbtype="DUCKDB" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="SNOWFLAKE" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="MYSQL" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(cast(&quot; + ~ + &quot; as char),'')&quot; ).concat@c() + &quot;)&quot;"/>
+		<INFO dbtype="TIDB" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(cast(&quot; + ~ + &quot; as char),'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="BIGQUERY" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="POSTGRES" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
+		<INFO dbtype="GAUSS" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="HIVE" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="SQLSVR" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(CAST(&quot; + ~ + &quot; AS VARCHAR(10)),'')&quot; ).concat@c() + &quot;)&quot;"/>
 		<INFO dbtype="CLICKHOUSE" script="&quot;COALESCE(&quot; + ?.( &quot;NULLIF(&quot; + ~ + &quot;,'')&quot; ).concat@c() + &quot;)&quot;"/>
@@ -2721,6 +2955,7 @@ END "/>
 		<INFO dbtype="CLICKHOUSE" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
 		<INFO dbtype="SPARKSQL" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
 		<INFO dbtype="MYSQL" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
+		<INFO dbtype="TIDB" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
 		<INFO dbtype="POLARDB_MYSQL" script='"CASE "+if(?.len()%2==0, ?.m(2:-2).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" ")+" ELSE "+?.m(-1), ?.m(2:).( if(#%2==1,"WHEN "+?(1)+"="+~,"THEN "+~)).concat(" "))+" END"'/>
 		<INFO dbtype="ARGODB" script='"DECODE(" + ?.concat@c() + ")"'/>
 	</FUNCTION>
