@@ -271,14 +271,18 @@ public class DBObject implements IResource {
 	 * @param types byte[] 参数类型
 	 * @param modes byte[] 输入输出模式
 	 * @param outParams String[] 输出参数所到变量的名称
+	 * @param opt String c：返回游标
 	 * @param ctx Context
 	 * @return Object
 	 */
 	public Object proc(String sql, Object[] params, byte[] types, byte[] modes,
-					   String[] outParams, Context ctx) {
+					   String[] outParams, String opt, Context ctx) {
 		DBSession dbs = getDbSession();
-		return DatabaseUtil.proc(sql, params, modes, types, outParams, dbs, ctx);
-		//return series == null ? new Sequence(0) : series;
+		if (opt == null) {
+			return DatabaseUtil.proc(sql, params, modes, types, outParams, dbs, ctx);
+		} else {
+			return DatabaseUtil.proc(sql, params, modes, types, outParams, dbs, ctx, opt);
+		}
 	}
 
 	/**

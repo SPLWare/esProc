@@ -2336,8 +2336,11 @@ public class PgmCellSet extends CellSet {
 		if (dbObj instanceof DBObject) {
 			String opt = command.getOption();
 			DBObject db = (DBObject)dbObj;
+			String keyWord = command.getStatementKeyword();
 			
-			if (command.isQuery()) {
+			if (keyWord == null) {
+				val = db.execute(sql, paramVals, types, opt);
+			} else if (keyWord.equalsIgnoreCase("SELECT")) {
 				if (command.isCursor()) {
 					val = new DBCursor(sql, paramVals, types, db, opt, ctx);
 				} else if (opt == null || opt.indexOf('1') == -1) {
@@ -2345,6 +2348,12 @@ public class PgmCellSet extends CellSet {
 				} else {
 					val = db.query1(sql, paramVals, types, opt);
 				}
+			} else if (keyWord.equalsIgnoreCase("CALL")) {
+				if (command.isCursor()) {
+					opt = "c";
+				}
+				
+				val = db.proc(sql, paramVals, types, null, null, opt, ctx);
 			} else {
 				val = db.execute(sql, paramVals, types, opt);
 			}

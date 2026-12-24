@@ -120,6 +120,6 @@ public class Proc extends DBFunction {
 			throw new RQException("proc" + mm.getMessage("function.invalidParam"));
 		}
 
-		return db.proc(strSql, sqlParams, types, modes, outParams, ctx);
+		return db.proc(strSql, sqlParams, types, modes, outParams, option, ctx);
 	}
 }

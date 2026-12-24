@@ -73,6 +73,16 @@ public class SqlCommand extends Command {
 		}
 	}
 
+	public String getStatementKeyword() {
+		if (sql == null || sql.length() < 6) {
+			return null;
+		} else if (sql.charAt(0) == '$') { // 逻辑SQL
+			return "SELECT";
+		} else {
+			return findMainStatementKeyword(sql);
+		}
+	}
+	
 	public String getSql() {
 		return sql;
 	}
