@@ -27,6 +27,7 @@ import com.scudata.common.SQLTool;
 import com.scudata.common.Sentence;
 import com.scudata.dm.*;
 import com.scudata.dm.cursor.ICursor;
+import com.scudata.dm.cursor.ResultSetCursor;
 import com.scudata.expression.Expression;
 import com.scudata.resources.DataSetMessage;
 
@@ -3415,6 +3416,22 @@ public class DatabaseUtil {
 	 */
 	public static Object proc(String sql, Object[] params, byte[] modes, byte[] types, String[] outVariables,
 			DBSession dbs, Context ctx) {
+		return proc(sql, params, modes, types, outVariables, dbs, ctx, null);
+	}
+
+	/**
+	 * 执行存储过程语句，返回结果序列，如果返回多个数据集，则返回序列的序列，如果返回数值，则设入将值设入指定参数
+	 * @param proc	String 存储过程语句
+	 * @param params	Object[] 参数值
+	 * @param modes	byte[] 参数模式，可以选择DatabaseUtil.PROC_MODE_IN, PROC_MODE_OUT, PROC_MODE_INOUT
+	 * @param types	byte[] 参数类型
+	 * @param outVariables	String[] 输出值时，被赋值的参数名
+	 * @param dbs	DBSession
+	 * @param ctx	Context 上下文环境
+	 * @return	有结果集返回结果集，无结果集但执行成功返回True，失败时返回null或抛异常
+	 */
+	public static Object proc(String sql, Object[] params, byte[] modes, byte[] types, String[] outVariables,
+			DBSession dbs, Context ctx, String opt) {
 		PreparedStatement pst = null;
 		ResultSet rs = null;
 		Connection con = null;
@@ -3424,6 +3441,7 @@ public class DatabaseUtil {
 		boolean tranContent = true;
 		int dbType = DBTypes.UNKNOWN;
 		boolean hasOutParam = false;
+		boolean ifCursor = opt != null && opt.indexOf('c') > -1;
 		try {
 			DBInfo dsInfo = null;
 			MessageManager mm = DataSetMessage.get();
@@ -3664,6 +3682,14 @@ public class DatabaseUtil {
 					throw new RQException(mm.getMessage("error.sqlException", name, sql) + " : " + e.getMessage(), e);
 				}
 			}
+			
+			// added by bd, 2026.12.24, 增加@c返回游标的支持
+			if (ifCursor) {
+				if (rs == null) {
+					throw new RQException(mm.getMessage("error.sqlException", name, sql) + " : no result");
+				}
+				return new ResultSetCursor(rs, pst, con, opt, dbType, dbCharset, toCharset, ctx);
+			}
 
 			if (dsInfo == null) {
 				tranContent = false;
@@ -3767,15 +3793,17 @@ public class DatabaseUtil {
 		} catch (Exception e) {
 			throw new RQException(e.getMessage(), e);
 		} finally {
-			try {
-				if (rs != null) {
-					rs.close();
+			if (!ifCursor) {
+				try {
+					if (rs != null) {
+						rs.close();
+					}
+					if (pst != null) {
+						pst.close();
+					}
+				} catch (Exception e) {
+					throw new RQException(e.getMessage(), e);
 				}
-				if (pst != null) {
-					pst.close();
-				}
-			} catch (Exception e) {
-				throw new RQException(e.getMessage(), e);
 			}
 		}
 	}
