@@ -49,6 +49,7 @@ import com.scudata.resources.EngineMessage;
 import com.scudata.thread.CursorLooper;
 import com.scudata.thread.Job;
 import com.scudata.thread.ThreadPool;
+import com.scudata.util.DatabaseUtil;
 import com.scudata.util.Variant;
 
 // 程序网
@@ -2311,33 +2312,162 @@ public class PgmCellSet extends CellSet {
 		IParam param = command.getParam(this, ctx);
 		Object[] paramVals = null;
 		byte[] types = null;
-
-		if (param != null) {
-			ParamInfo2 pi = ParamInfo2.parse(param, "SQL command", true, false);
-			paramVals = pi.getValues1(ctx);
-			Object[] typeObjs = pi.getValues2(ctx);
-			int count = typeObjs.length;
-
-			types = new byte[count];
-			for (int i = 0; i < count; ++i) {
-				if (typeObjs[i] == null)
-					continue;
-				if (!(typeObjs[i] instanceof Number)) {
-					MessageManager mm = EngineMessage.get();
-					throw new RQException("SQL command"
-							+ mm.getMessage("function.paramTypeError"));
-				}
-
-				types[i] = ((Number) typeObjs[i]).byteValue();
-			}
-		}
-
 		Object val;
+		
 		if (dbObj instanceof DBObject) {
-			String opt = command.getOption();
 			DBObject db = (DBObject)dbObj;
 			String keyWord = command.getStatementKeyword();
+			String opt = command.getOption();
+			byte[] modes = null;
+			String[] outParams = null;
 			
+			if (param != null) {
+				if (keyWord != null && keyWord.equalsIgnoreCase("CALL")) {
+					if (param.getType() == IParam.Comma) {
+						int paramSize = param.getSubSize();
+						paramVals = new Object[paramSize];
+						types = new byte[paramSize];
+						modes = new byte[paramSize];
+						outParams = new String[paramSize];
+	
+						for (int i = 0; i < paramSize; ++i) {
+							modes[i] = DatabaseUtil.PROC_MODE_IN;
+							IParam sub = param.getSub(i);
+							if (sub == null) continue;
+	
+							if (sub.isLeaf()) { // 只有参数没有指定类型
+								paramVals[i] = sub.getLeafExpression().calculate(ctx);
+							} else {
+								int size = sub.getSubSize();
+								if (size > 4) {
+									MessageManager mm = EngineMessage.get();
+									throw new RQException("proc" + mm.getMessage("function.invalidParam"));
+								}
+	
+								IParam subi0 = sub.getSub(0); // 参数值
+								IParam subi1 = sub.getSub(1); // 参数类型
+								if (subi0 != null) paramVals[i] = subi0.getLeafExpression().calculate(ctx);
+								if (subi1 != null) {
+									Object tmp = subi1.getLeafExpression().calculate(ctx);
+									if (!(tmp instanceof Number)) {
+										MessageManager mm = EngineMessage.get();
+										throw new RQException("proc" + mm.getMessage("function.paramTypeError"));
+									}
+	
+									types[i] = ((Number)tmp).byteValue();
+								}
+	
+								if (size > 2) {
+									IParam subi2 = sub.getSub(2); // 输入输出模式
+									if (subi2 != null) {
+										Object tmp = subi2.getLeafExpression().calculate(ctx);
+										if (!(tmp instanceof String)) {
+											MessageManager mm = EngineMessage.get();
+											throw new RQException("proc" + mm.getMessage("function.paramTypeError"));
+										}
+	
+										// 默认为输入参数
+										String modeStr = (String)tmp;
+										if (modeStr.indexOf('i') != -1) {
+											if (modeStr.indexOf('o') != -1) {
+												modes[i] = DatabaseUtil.PROC_MODE_INOUT;
+											}
+										} else {
+											if (modeStr.indexOf('o') != -1) {
+												modes[i] = DatabaseUtil.PROC_MODE_OUT;
+											}
+										}
+									}
+								}
+	
+								if (size > 3) {
+									IParam subi3 = sub.getSub(3); // 输出参数名
+									if (subi3 != null) {
+										outParams[i] = subi3.getLeafExpression().getIdentifierName();
+									}
+								}
+							}
+						}
+					} else {
+						paramVals = new Object[1];
+						types = new byte[1];
+						modes = new byte[1];
+						outParams = new String[1];
+						
+						if (param.isLeaf()) { // 只有参数没有指定类型
+							paramVals[0] = param.getLeafExpression().calculate(ctx);
+						} else {
+							int size = param.getSubSize();
+							if (size > 4) {
+								MessageManager mm = EngineMessage.get();
+								throw new RQException("proc" + mm.getMessage("function.invalidParam"));
+							}
+
+							IParam subi0 = param.getSub(0); // 参数值
+							IParam subi1 = param.getSub(1); // 参数类型
+							if (subi0 != null) paramVals[0] = subi0.getLeafExpression().calculate(ctx);
+							if (subi1 != null) {
+								Object tmp = subi1.getLeafExpression().calculate(ctx);
+								if (!(tmp instanceof Number)) {
+									MessageManager mm = EngineMessage.get();
+									throw new RQException("proc" + mm.getMessage("function.paramTypeError"));
+								}
+
+								types[0] = ((Number)tmp).byteValue();
+							}
+
+							if (size > 2) {
+								IParam subi2 = param.getSub(2); // 输入输出模式
+								if (subi2 != null) {
+									Object tmp = subi2.getLeafExpression().calculate(ctx);
+									if (!(tmp instanceof String)) {
+										MessageManager mm = EngineMessage.get();
+										throw new RQException("proc" + mm.getMessage("function.paramTypeError"));
+									}
+
+									// 默认为输入参数
+									String modeStr = (String)tmp;
+									if (modeStr.indexOf('i') != -1) {
+										if (modeStr.indexOf('o') != -1) {
+											modes[0] = DatabaseUtil.PROC_MODE_INOUT;
+										}
+									} else {
+										if (modeStr.indexOf('o') != -1) {
+											modes[0] = DatabaseUtil.PROC_MODE_OUT;
+										}
+									}
+								}
+							}
+
+							if (size > 3) {
+								IParam subi3 = param.getSub(3); // 输出参数名
+								if (subi3 != null) {
+									outParams[0] = subi3.getLeafExpression().getIdentifierName();
+								}
+							}
+						}
+					}
+				} else {
+					ParamInfo2 pi = ParamInfo2.parse(param, "SQL command", true, false);
+					paramVals = pi.getValues1(ctx);
+					Object[] typeObjs = pi.getValues2(ctx);
+					int count = typeObjs.length;
+	
+					types = new byte[count];
+					for (int i = 0; i < count; ++i) {
+						if (typeObjs[i] == null)
+							continue;
+						if (!(typeObjs[i] instanceof Number)) {
+							MessageManager mm = EngineMessage.get();
+							throw new RQException("SQL command"
+									+ mm.getMessage("function.paramTypeError"));
+						}
+	
+						types[i] = ((Number) typeObjs[i]).byteValue();
+					}
+				}
+			}
+
 			if (keyWord == null) {
 				val = db.execute(sql, paramVals, types, opt);
 			} else if (keyWord.equalsIgnoreCase("SELECT")) {
@@ -2353,11 +2483,31 @@ public class PgmCellSet extends CellSet {
 					opt = "c";
 				}
 				
-				val = db.proc(sql, paramVals, types, null, null, opt, ctx);
+				val = db.proc(sql, paramVals, types, modes, outParams, opt, ctx);
 			} else {
 				val = db.execute(sql, paramVals, types, opt);
 			}
 		} else {
+			if (param != null) {
+				ParamInfo2 pi = ParamInfo2.parse(param, "SQL command", true, false);
+				paramVals = pi.getValues1(ctx);
+				Object[] typeObjs = pi.getValues2(ctx);
+				int count = typeObjs.length;
+
+				types = new byte[count];
+				for (int i = 0; i < count; ++i) {
+					if (typeObjs[i] == null)
+						continue;
+					if (!(typeObjs[i] instanceof Number)) {
+						MessageManager mm = EngineMessage.get();
+						throw new RQException("SQL command"
+								+ mm.getMessage("function.paramTypeError"));
+					}
+
+					types[i] = ((Number) typeObjs[i]).byteValue();
+				}
+			}
+			
 			val = ((IQueryable)dbObj).query(sql, paramVals, this, ctx);
 		}
 
